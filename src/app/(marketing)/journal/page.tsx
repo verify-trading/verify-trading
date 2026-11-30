@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalendarDays, Link2, Target } from "lucide-react";
 
 import { ProPhone } from "@/components/marketing/mocks";
@@ -75,6 +76,12 @@ export default function JournalPage() {
         "Ask, within your daily allowance",
       ]}
       planNote="Logging new sessions, broker connect, CSV import, the weekly insight and challenge setup are part of Pro."
+      beforeFaq={
+        <>
+          Trade stocks? Learn which transaction details, market catalysts and execution costs to record in our{" "}
+          <Link href="/blog/stock-trading-journal" className="text-[var(--vt-blue)] hover:underline">stock trading journal guide</Link>.
+        </>
+      }
       faqs={[...PAGE_FAQS.journal]}
       ctaTitle="Turn your sessions into a record"
       ctaBody="Journal comes with Pro, alongside Mind, the economic calendar and a higher Ask limit."

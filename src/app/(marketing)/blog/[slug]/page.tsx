@@ -7,10 +7,11 @@ import { Breadcrumbs, Byline, CtaBand, Toc } from "@/components/marketing/primit
 import { JsonLd } from "@/components/seo/json-ld";
 import { BlogThumb } from "@/components/marketing/blog-thumb";
 import { asCategory, getRemoteArticle, type RemoteArticle } from "@/lib/blog/feed";
-import { getPost, POSTS, readingTimeMinutes } from "@/lib/blog/posts";
+import { getPost, POSTS, readingTimeMinutes, type Block } from "@/lib/blog/posts";
 import { NOT_ADVICE_STATEMENT } from "@/lib/marketing/copy";
 import { getTerm } from "@/lib/marketing/glossary";
 import { articleSchema, pageMetadata } from "@/lib/marketing/seo";
+import { faqPageSchema } from "@/lib/seo/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : {};
   }
   return pageMetadata({
-    title: post.title,
+    title: post.seoTitle ?? post.title,
     description: post.description,
     path: `/blog/${post.slug}`,
     type: "article",
@@ -47,12 +48,21 @@ export default async function BlogPostPage({ params }: Props) {
     return <RemotePost article={remote} />;
   }
   const path = `/blog/${post.slug}`;
-  const toc = tocFromBlocks(post.body);
+  // A post's FAQ renders as a closing section of the same typed blocks, so the TOC and reader see one article.
+  const faqBlocks: Block[] = post.faq?.length
+    ? [
+        { type: "h2", text: "Frequently asked questions" },
+        ...post.faq.flatMap((f): Block[] => [{ type: "h3", text: f.q }, { type: "p", text: f.a }]),
+      ]
+    : [];
+  const blocks = [...post.body, ...faqBlocks];
+  const toc = tocFromBlocks(blocks);
   const terms = (post.terms ?? []).map(getTerm).filter((t) => t !== undefined);
 
   return (
     <>
       <JsonLd data={articleSchema({ headline: post.title, description: post.description, path, datePublished: post.date, dateModified: post.updated })} />
+      {post.faq?.length ? <JsonLd data={faqPageSchema(post.faq)} /> : null}
       <Breadcrumbs crumbs={[{ name: "Blog", path: "/blog" }, { name: post.title, path }]} />
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-14">
         <article className="min-w-0 max-w-2xl">
@@ -66,7 +76,7 @@ export default async function BlogPostPage({ params }: Props) {
           <p className="mt-6 text-[17px] leading-8 text-slate-300 font-medium">{post.description}</p>
           <BlogThumb category={asCategory(post.category)} size="banner" className="mt-8 aspect-[21/9] rounded-2xl border border-white/[0.08]" />
           <div className="mt-8">
-            <ArticleBody blocks={post.body} />
+            <ArticleBody blocks={blocks} />
           </div>
 
           {terms.length ? (

@@ -9,11 +9,15 @@ export type Block =
   | { type: "h3"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "callout"; text: string };
+  | { type: "callout"; text: string }
+  | { type: "table"; headers: string[]; rows: string[][] };
 
 export type BlogPost = {
   slug: string;
+  /** H1 and card title. */
   title: string;
+  /** Overrides `title` in the <title> tag only, when the H1 is too long for the 60-char display limit. */
+  seoTitle?: string;
   /** 140-160 characters: used as meta description and card summary. */
   description: string;
   /** ISO date (YYYY-MM-DD). */
@@ -28,13 +32,15 @@ export type BlogPost = {
   terms?: string[];
   /** ISO date of the last real review. Defaults to `date`. */
   updated?: string;
+  /** Rendered as a closing FAQ section and emitted as FAQPage JSON-LD. Questions must be unique to this post. */
+  faq?: Array<{ q: string; a: string }>;
 };
 
 const WORDS_PER_MINUTE = 200;
 
 export function readingTimeMinutes(post: Pick<BlogPost, "body">): number {
   const text = post.body
-    .flatMap((b) => (b.type === "ul" || b.type === "ol" ? b.items : [b.text]))
+    .flatMap((b) => (b.type === "ul" || b.type === "ol" ? b.items : b.type === "table" ? [...b.headers, ...b.rows.flat()] : [b.text]))
     .join(" ");
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));

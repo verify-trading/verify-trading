@@ -40,6 +40,8 @@ export type ProductPageProps = {
   /** What a free account gets for this product (specific to the page). */
   free: string[];
   planNote?: string;
+  /** Short prose (e.g. a related-guide link) rendered immediately above the FAQ. */
+  beforeFaq?: ReactNode;
   faqs: Faq[];
   ctaTitle: string;
   ctaBody: string;
@@ -90,6 +92,9 @@ export function ProductPage(p: ProductPageProps) {
       <Section eyebrow="Free vs Pro" title={p.tier === "Free" ? "Free to use, with more in Pro" : "Included with Pro"}>
         <FreeVsPro free={p.free} pro={PRO_PLAN_FEATURES} note={p.planNote} />
       </Section>
+      {p.beforeFaq ? (
+        <p className="mx-auto w-full max-w-6xl px-4 pt-8 text-[15px] leading-relaxed text-slate-300 sm:px-6">{p.beforeFaq}</p>
+      ) : null}
       <FaqSection items={p.faqs} />
       <CtaBand title={p.ctaTitle} body={p.ctaBody} primary={p.primary} secondary={p.secondary} location={location} />
       <p className="mx-auto w-full max-w-6xl px-4 pb-8 text-xs leading-relaxed text-[var(--vt-muted)] sm:px-6">

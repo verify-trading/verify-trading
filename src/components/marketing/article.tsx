@@ -75,6 +75,29 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
                 {renderInline(block.text)}
               </aside>
             );
+          case "table":
+            return (
+              <div key={i} className="overflow-x-auto rounded-xl border border-white/[0.08]">
+                <table className="w-full border-collapse text-[15px] leading-7">
+                  <thead>
+                    <tr className="border-b border-white/[0.08] bg-black/20 text-left">
+                      {block.headers.map((h) => (
+                        <th key={h} className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {block.rows.map((row, r) => (
+                      <tr key={r}>
+                        {row.map((cell, c) => (
+                          <td key={c} className={`px-4 py-2.5 align-top ${c === 0 ? "font-medium text-slate-100" : "text-slate-300"}`}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
         }
       })}
     </div>
