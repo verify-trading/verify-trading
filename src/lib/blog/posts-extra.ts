@@ -169,6 +169,7 @@ export const EXTRA: Record<string, Block[]> = {
       "After the session: did I follow the plan (yes, partly, no), how did I feel, and what is the one thing to repeat or stop?",
       "Weekly: the three numbers that matter to you, such as win rate, average R and largest drawdown, plus the most common rule break.",
     ] },
+    { type: "p", text: "If you are evaluating different journaling platforms, our [Tradervue alternative comparison](/tradervue-vs-verify-trading) explains how their features support different trading review processes." },
     { type: "h2", text: "Screenshots and notes" },
     { type: "p", text: "A chart screenshot at entry, and another at exit, captures what you saw at the time and prevents hindsight from rewriting it. Keep the notes short and factual: what you saw, what you did and what happened. Save the analysis for the review." },
     { type: "h2", text: "Tags that pay off" },

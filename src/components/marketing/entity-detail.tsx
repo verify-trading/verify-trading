@@ -33,6 +33,18 @@ const fitDescription = (lead: string, tail: string[]): string => {
   return out.length <= DESCRIPTION_LIMIT ? out : `${out.slice(0, DESCRIPTION_LIMIT - 3).trimEnd()}...`;
 };
 
+/**
+ * Hand-set title/H1 for records whose brand exists in BOTH registers: the templated
+ * "Is X safe?" title would be identical on the two pages and flag as a duplicate.
+ * Keyed by `type:slug` so no other record is affected.
+ */
+const ENTITY_HEADING_OVERRIDES: Record<string, { title: string; h1: string }> = {
+  "broker:seacrestmarkets": { title: "Seacrest Markets Broker Safety Check", h1: "Seacrest Markets: Broker Safety Check" },
+  "propfirm:seacrestmarkets-propfirm": { title: "Seacrest Markets Prop Firm Status", h1: "Seacrest Markets: Prop Firm Status" },
+};
+
+export const entityHeadingOverride = (e: { type: string; slug: string }) => ENTITY_HEADING_OVERRIDES[`${e.type}:${e.slug}`];
+
 export function entityDescription(e: PublicEntity): string {
   if (e.type === "guru") {
     return fitDescription(`Independent trader and educator check for ${e.name}: verdict ${e.verdict}.`, [
@@ -174,7 +186,7 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
                   <EntityAvatar name={e.name} verdict={e.verdict} className="size-14 text-lg" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--vt-coral)]">{isBroker ? "Broker check" : "Prop firm check"}</p>
-                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">Is {e.name} safe?</h1>
+                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">{entityHeadingOverride(e)?.h1 ?? `Is ${e.name} safe?`}</h1>
                   </div>
                 </div>
                 <p className="mt-4 max-w-2xl text-[15px] leading-7 text-slate-300">{lede(e)}</p>

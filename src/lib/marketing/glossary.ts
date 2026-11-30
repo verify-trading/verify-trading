@@ -549,7 +549,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     points: ["Record plan, result and mood.", "Review it on a schedule.", "Look for repeated behaviour."],
     related: ["overtrading", "revenge-trading", "win-rate"],
-    links: [{ href: "/journal", label: "Trading journal" }, { href: "/blog/how-to-keep-a-trading-journal", label: "How to keep a trading journal" }],
+    links: [{ href: "/journal", label: "Trading journal" }, { href: "/blog/how-to-keep-a-trading-journal", label: "How to keep a trading journal" }, { href: "/blog/stock-trading-journal", label: "How to keep a stock trading journal" }],
   },
   {
     slug: "revenge-trading",

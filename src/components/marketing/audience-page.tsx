@@ -54,8 +54,10 @@ export function AudiencePage(p: {
       ? p.help.slice(0, 3).map((h) => ({ icon: h.icon, theme: h.theme, title: h.title, body: h.body }))
       : (p.problems ?? []).slice(0, 3).map((pr) => ({ title: pr.title, body: pr.body }));
 
+  // Inline [label](/path) links render as anchors on the page; the schema text wants plain words.
+  const stripLinks = (s: string) => s.replace(/\[([^\]]+)\]\(\/[^\s)]+\)/g, "$1");
   const workflowText = p.workflow
-    ? p.workflow.slice(0, 4).map((w, i) => `${i + 1}. ${w.title}: ${w.body}`).join(" ")
+    ? p.workflow.slice(0, 4).map((w, i) => `${i + 1}. ${w.title}: ${stripLinks(w.body)}`).join(" ")
     : null;
 
   return (

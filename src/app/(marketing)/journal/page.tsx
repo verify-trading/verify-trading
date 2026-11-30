@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalendarDays, Link2, Target } from "lucide-react";
 
 import { ProPhone } from "@/components/marketing/mocks";
 import { ProductPage } from "@/components/marketing/product-page";
+import { Section } from "@/components/marketing/primitives";
 import { PAGE_FAQS } from "@/lib/marketing/faqs";
 import { pageMetadata } from "@/lib/marketing/seo";
 
@@ -68,6 +70,32 @@ export default function JournalPage() {
           body: "Analyze monthly performance calendars and weekly summaries to pinpoint tilt triggers before they breach account rules.",
         },
       ]}
+      extra={
+        <Section eyebrow="Why it matters" title="Trading journal for tracking trades and reviewing performance">
+          <div className="max-w-3xl space-y-4 text-[15px] leading-7 text-slate-300">
+            <p>
+              The verify.trading trading journal helps traders organize their trading activity, record session results and identify
+              recurring patterns in their decision-making. Combine imported trade records with personal notes, emotional observations
+              and lessons learned to build a clearer picture of your trading performance over time.
+            </p>
+            <p>
+              For example, a trader who records a losing session alongside notes about entering trades too early can review subsequent
+              sessions to determine whether the same behavior keeps occurring. Weekly AI-generated insights provide additional context
+              based on the sessions recorded.
+            </p>
+            <p>
+              Whether you trade independently or participate in a prop firm evaluation, the trading journal provides a structured way
+              to review your results and trading habits. It supports performance evaluation without providing trading signals or
+              guaranteeing future results.
+            </p>
+            <p>
+              Comparing trading journal platforms? Explore our{" "}
+              <Link href="/tradervue-vs-verify-trading" className="text-[var(--vt-blue)] hover:underline">Tradervue vs verify.trading comparison</Link>{" "}
+              to understand the differences in reporting, AI insights and trading workflows.
+            </p>
+          </div>
+        </Section>
+      }
       free={[
         "Anything you have already logged stays readable",
         "Free calculators for lot size, risk to reward and more",
@@ -75,6 +103,12 @@ export default function JournalPage() {
         "Ask, within your daily allowance",
       ]}
       planNote="Logging new sessions, broker connect, CSV import, the weekly insight and challenge setup are part of Pro."
+      beforeFaq={
+        <>
+          Trade stocks? Learn which transaction details, market catalysts and execution costs to record in our{" "}
+          <Link href="/blog/stock-trading-journal" className="text-[var(--vt-blue)] hover:underline">stock trading journal guide</Link>.
+        </>
+      }
       faqs={[...PAGE_FAQS.journal]}
       ctaTitle="Turn your sessions into a record"
       ctaBody="Journal comes with Pro, alongside Mind, the economic calendar and a higher Ask limit."

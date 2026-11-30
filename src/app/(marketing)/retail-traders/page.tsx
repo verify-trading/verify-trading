@@ -57,7 +57,7 @@ export default function RetailTradersPage() {
         { title: "Check the broker", body: "Confirm the legal entity and licence on the regulator's register, and check the warning list." },
         { title: "Know the day", body: "Look at the economic calendar and the session tone for scheduled news that alters volatility." },
         { title: "Size the trade", body: "Set the stop where the idea is proven wrong, then calculate the lot size from the amount you are willing to lose." },
-        { title: "Record it", body: "Log the trade outcome and your discipline state in your journal to spot patterns over time." },
+        { title: "Record it", body: "Log your trade outcomes and review your trading discipline using the [trading journal](/journal) to identify recurring patterns over time." },
       ]}
       faqs={[...PAGE_FAQS.retailTraders]}
       ctaTitle="Run your first check now"

@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SectionEyebrow } from "@/components/landing/section-primitives";
+import { renderInline } from "@/components/marketing/article";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CtaLink, type CtaEvent } from "@/components/marketing/cta-link";
 import { breadcrumbSchema, type Crumb } from "@/lib/marketing/seo";
@@ -264,7 +265,7 @@ export function Steps({ items }: { items: Array<{ title: string; body: string }>
             <h3 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
               {step.title}
             </h3>
-            <p className="mt-2 text-[15px] leading-7 text-slate-400">{step.body}</p>
+            <p className="mt-2 text-[15px] leading-7 text-slate-400">{renderInline(step.body)}</p>
           </div>
         </li>
       ))}
