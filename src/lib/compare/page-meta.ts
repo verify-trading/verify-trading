@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { getPublicEntity, type PublicEntityType } from "@/lib/compare/entities";
 import { entityPath, isSeoWorthy } from "@/lib/compare/insights";
-import { entityDescription } from "@/components/marketing/entity-detail";
+import { entityDescription, entityHeadingOverride } from "@/components/marketing/entity-detail";
 import { pageMetadata } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 
@@ -14,7 +14,9 @@ const TITLE_LIMIT = 60;
  * so only the descriptive tail is shortened when a long name would push the full
  * <title> past the display limit.
  */
-export function entityTitle(entity: { type: string; name: string }): string {
+export function entityTitle(entity: { type: string; name: string; slug: string }): string {
+  const override = entityHeadingOverride(entity);
+  if (override) return override.title;
   const [long, short] =
     entity.type === "guru"
       ? [`Is ${entity.name} legit? Trader and educator record`, `Is ${entity.name} legit? Trader record`]

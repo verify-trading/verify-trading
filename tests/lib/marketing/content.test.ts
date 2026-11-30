@@ -7,7 +7,11 @@ import { GLOSSARY, getTerm } from "@/lib/marketing/glossary";
 import { LINKS, postCard, termCard } from "@/lib/marketing/links";
 
 const words = (post: (typeof POSTS)[number]) =>
-  post.body.flatMap((b) => (b.type === "ul" || b.type === "ol" ? b.items : [b.text])).join(" ").split(/\s+/).filter(Boolean).length;
+  post.body
+    .flatMap((b) => (b.type === "ul" || b.type === "ol" ? b.items : b.type === "table" ? [...b.headers, ...b.rows.flat()] : [b.text]))
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

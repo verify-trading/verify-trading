@@ -38,6 +38,7 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<[label: string, href: 
       ["Forex Prop Firms", "/compare/forex-prop-firms"],
       ["Forex vs Futures", "/compare/forex-vs-futures-prop-firms"],
       ["Prop Firm Match vs Verify Trading", "/propfirmmatch-vs-verify-trading"],
+      ["Tradervue vs Verify Trading", "/tradervue-vs-verify-trading"],
     ],
   },
   {

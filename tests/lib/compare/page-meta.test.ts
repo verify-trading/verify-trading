@@ -11,21 +11,28 @@ const broker = (over: Partial<PublicEntity>): PublicEntity =>
 
 describe("entityTitle", () => {
   it("uses the descriptive tail while the full title fits in 60 chars", () => {
-    expect(entityTitle({ type: "broker", name: "Pepperstone" })).toBe("Is Pepperstone safe? Regulation and verdict");
-    expect(entityTitle({ type: "guru", name: "Bob" })).toBe("Is Bob legit? Trader and educator record");
+    expect(entityTitle({ type: "broker", name: "Pepperstone", slug: "pepperstone" })).toBe("Is Pepperstone safe? Regulation and verdict");
+    expect(entityTitle({ type: "guru", name: "Bob", slug: "bob" })).toBe("Is Bob legit? Trader and educator record");
   });
 
   it("keeps the name and shortens only the tail for long names", () => {
     const name = "Blackwell Global Investments (UK) Limited";
-    const title = entityTitle({ type: "broker", name });
+    const title = entityTitle({ type: "broker", name, slug: "x" });
     expect(title).toBe(`Is ${name} safe? Verdict`);
     expect(title).toContain(name); // the name is what keeps each page's title unique
-    expect(entityTitle({ type: "guru", name })).toBe(`Is ${name} legit? Trader record`);
+    expect(entityTitle({ type: "guru", name, slug: "x" })).toBe(`Is ${name} legit? Trader record`);
+  });
+
+  it("gives cross-register name collisions their hand-set unique titles", () => {
+    expect(entityTitle({ type: "broker", name: "Seacrest Markets", slug: "seacrestmarkets" })).toBe("Seacrest Markets Broker Safety Check");
+    expect(entityTitle({ type: "propfirm", name: "Seacrest Markets", slug: "seacrestmarkets-propfirm" })).toBe("Seacrest Markets Prop Firm Status");
+    expect(`Seacrest Markets Broker Safety Check${SUFFIX}`.length).toBeLessThanOrEqual(60);
+    expect(`Seacrest Markets Prop Firm Status${SUFFIX}`.length).toBeLessThanOrEqual(60);
   });
 
   it("every title that can fit in 60 chars with the suffix does", () => {
     for (const name of ["IG", "Pepperstone", "A Much Longer Brokerage Name Ltd"]) {
-      const full = `${entityTitle({ type: "broker", name })}${SUFFIX}`;
+      const full = `${entityTitle({ type: "broker", name, slug: "x" })}${SUFFIX}`;
       // Short names must fit; long names may exceed only because the name itself is long.
       if (`Is ${name} safe? Verdict${SUFFIX}`.length <= 60) expect(full.length).toBeLessThanOrEqual(60);
     }

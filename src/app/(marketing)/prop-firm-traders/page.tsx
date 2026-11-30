@@ -57,7 +57,7 @@ export default function PropFirmTradersPage() {
         { title: "Verify the firm", body: "Check its operating status and terms before paying: drawdown limits, news restrictions, consistency, and payout schedules." },
         { title: "Size to the daily limit", body: "Set trade risk so a normal consecutive losing streak cannot breach your maximum daily loss limit." },
         { title: "Plan around high-impact news", body: "Review the week's scheduled releases and decide when to be flat to avoid restricted event violations." },
-        { title: "Track daily progress", body: "Log each session in challenge mode to monitor progress toward the target against remaining trading days." },
+        { title: "Track daily progress", body: "Use the [trading journal](/journal) and its challenge mode to record each session and monitor progress against your evaluation target and trading-day requirements." },
       ]}
       faqs={[...PAGE_FAQS.propFirmTraders]}
       ctaTitle="Know the firm and the rules first"

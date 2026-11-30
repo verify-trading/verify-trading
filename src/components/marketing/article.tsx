@@ -7,7 +7,7 @@ const slugify = (text: string) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Renders inline `[label](/href)` as internal Links; everything else stays plain text. */
-function renderInline(text: string): ReactNode {
+export function renderInline(text: string): ReactNode {
   const parts: ReactNode[] = [];
   const re = /\[([^\]]+)\]\((\/[^\s)]+)\)/g;
   let last = 0;
