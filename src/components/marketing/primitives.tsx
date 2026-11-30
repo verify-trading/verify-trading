@@ -314,11 +314,11 @@ export function CtaBand({
 }
 
 /** Native <details> accordion: server-rendered, no client JS, answers stay in the HTML for crawlers. */
+/** Renders every item it is given: the caller decides the cap, and any FAQ schema must name exactly these items. */
 export function Faq({ items }: { items: Array<{ q: string; a: string }> }) {
-  const visible = items.slice(0, 6);
   return (
     <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
-      {visible.map((f) => (
+      {items.map((f) => (
         <details key={f.q} className="group py-1">
           <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-left text-[15px] font-medium leading-snug text-white transition hover:text-slate-200 [&::-webkit-details-marker]:hidden">
             <span>{f.q}</span>
