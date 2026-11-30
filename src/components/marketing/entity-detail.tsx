@@ -162,19 +162,23 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
   return (
     <>
       <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path })} />
-      <JsonLd
-        data={entityReviewSchema({
-          name: e.name,
-          path,
-          description,
-          verdict: e.verdict,
-          score: e.score,
-          updatedAt: e.updatedAt,
-          regulators: e.regulators,
-          foundingDate: e.yearFounded ? String(e.yearFounded) : null,
-          itemType: isBroker ? "FinancialService" : "Organization",
-        })}
-      />
+      {/* Google requires a rating on a Review: an unscored record emits no Review markup rather than an incomplete one. */}
+      {e.score !== null ? (
+        <JsonLd
+          data={entityReviewSchema({
+            name: e.name,
+            path,
+            description,
+            verdict: e.verdict,
+            headline: entityHeadingOverride(e)?.h1 ?? `Is ${e.name} safe?`,
+            score: e.score,
+            updatedAt: e.updatedAt,
+            regulators: e.regulators,
+            foundingDate: e.yearFounded ? String(e.yearFounded) : null,
+            itemType: isBroker ? "FinancialService" : "Organization",
+          })}
+        />
+      ) : null}
       <Breadcrumbs crumbs={[{ name: LIST_CRUMB[e.type], path: listPath }, { name: e.name, path }]} />
 
       <section className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
@@ -492,19 +496,7 @@ function GuruDetail({ entity: e }: { entity: PublicEntity }) {
   return (
     <>
       <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path })} />
-      <JsonLd
-        data={entityReviewSchema({
-          name: e.name,
-          path,
-          description,
-          verdict: safeVerdict,
-          score: null,
-          updatedAt: e.updatedAt,
-          regulators: [],
-          foundingDate: null,
-          itemType: "Person",
-        })}
-      />
+      {/* Guru records carry no numeric score, and a Review without a rating is invalid markup — so no Review here. */}
       <Breadcrumbs crumbs={[{ name: LIST_CRUMB.guru, path: listPath }, { name: e.name, path }]} />
 
       <section className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">

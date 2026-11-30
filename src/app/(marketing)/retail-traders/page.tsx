@@ -18,8 +18,8 @@ export default function RetailTradersPage() {
       name="Retail Traders"
       description={description}
       eyebrow="For retail traders"
-      title={<>Trade with the lights on, <span className="text-[var(--vt-coral)]">not on trust.</span></>}
-      lede="Most retail traders do not lose to a bad strategy. They lose to a bad broker, an entry taken too early, or a position that was too big. verify.trading puts a check in front of each one."
+      title={<>Trading Tools for <span className="text-[var(--vt-coral)]">Retail Traders</span></>}
+      lede="Trade with the lights on, not on trust. Most retail traders do not lose to a bad strategy. They lose to a bad broker, an entry taken too early, or a position that was too big. verify.trading puts a check in front of each one."
       tldr={[
         "Check a broker against regulator records and warning lists before you deposit. Free, with sources shown.",
         "Size every trade from the amount you are willing to lose, using the free position size calculator.",

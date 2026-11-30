@@ -231,6 +231,8 @@ export function entityReviewSchema(input: {
   path: string;
   description: string;
   verdict: string;
+  /** Must match the page's visible H1 — crawlers flag a Review.headline the page doesn't show. */
+  headline: string;
   score: number | null;
   updatedAt: string | null;
   regulators: string[];
@@ -254,7 +256,7 @@ export function entityReviewSchema(input: {
     "@type": "Review",
     "@id": `${abs(input.path)}#review`,
     name: `${input.name} verdict: ${input.verdict}`,
-    headline: `Is ${input.name} safe?`,
+    headline: input.headline,
     reviewBody: input.description,
     url: abs(input.path),
     author: org,

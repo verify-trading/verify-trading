@@ -422,11 +422,12 @@ export default function TradervueVsVerifyTradingPage() {
         </div>
       </Section>
 
-      <FaqSection items={FAQS} title="Tradervue vs Verify.Trading, answered" schema={false} tight />
+      {/* max matches FAQS.length: the page-level FAQPage schema names all seven, so all seven must be visible. */}
+      <FaqSection items={FAQS} title="Tradervue vs Verify.Trading, answered" schema={false} tight max={FAQS.length} />
 
       <CtaBand
         title="Bring Your Trading Workflow Together"
-        body="Research your trading provider, prepare for upcoming market events and review your trading sessions with Verify.Trading."
+        body="Research your broker or prop firm, prepare for upcoming market events and review your sessions with Verify.Trading."
         primary={{ label: "Explore the Trading Journal", href: "/journal" }}
         secondary={{ label: "View Pro plans", href: "/pricing", event: "pricing" }}
         location="tradervue_vs_verify_trading"
