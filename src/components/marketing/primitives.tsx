@@ -365,6 +365,7 @@ export function FaqSection({
   schema = true,
   band = true,
   tight = false,
+  max = 6,
 }: {
   items: Array<{ q: string; a: string }>;
   title?: string;
@@ -373,8 +374,10 @@ export function FaqSection({
   band?: boolean;
   /** Matches Section's tight rhythm on short pages. */
   tight?: boolean;
+  /** How many questions render. A page emitting its own FAQPage schema must show every question that schema names. */
+  max?: number;
 }) {
-  const visible = items.slice(0, 6);
+  const visible = items.slice(0, max);
   return (
     <section id="faq" className={cn("scroll-mt-20", tight ? "py-8 sm:py-12" : "py-14 sm:py-20", band && "bg-[linear-gradient(180deg,transparent,rgba(5,7,30,0.5)_18%,rgba(5,7,30,0.5)_82%,transparent)]")}>
       {schema ? <JsonLd data={faqPageSchema(visible)} /> : null}
