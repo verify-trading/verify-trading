@@ -36,6 +36,40 @@ export function vsSummary(a: PublicEntity, b: PublicEntity): string {
   return `${rating}${regs} This is a comparison of records, not a recommendation.`;
 }
 
+const META_LIMIT = 155;
+
+/**
+ * Meta description for a vs page. Unlike the on-page `vsSummary`, it always opens with both
+ * names so no two pairs can share a description (tied verdicts once produced identical,
+ * name-free text across dozens of pages), and it fits the 155-char display limit by
+ * dropping whole tail sentences. The visible lede and schema keep using `vsSummary`.
+ */
+export function vsMetaDescription(a: PublicEntity, b: PublicEntity): string {
+  const rankA = VERDICT_RANK[a.verdict];
+  const rankB = VERDICT_RANK[b.verdict];
+  const verdict =
+    rankA === rankB
+      ? a.score !== null && b.score !== null && a.score !== b.score
+        ? `Both rated "${a.verdict}", ${(a.score > b.score ? a : b).name} scores higher.`
+        : `Both rated "${a.verdict}" in our records.`
+      : `${rankA < rankB ? a.name : b.name} holds the higher verdict.`;
+  const shared = a.regulators.filter((r) => b.regulators.includes(r));
+  const context =
+    a.type === "propfirm"
+      ? statusOf(a) === statusOf(b)
+        ? `Both recorded as ${statusOf(a)}.`
+        : `${a.name} is recorded as ${statusOf(a)}, ${b.name} as ${statusOf(b)}.`
+      : shared.length
+        ? `They share ${list(shared)} as a listed regulator.`
+        : "No listed regulator in common.";
+  let out = `${a.name} vs ${b.name}: side-by-side ${a.type === "propfirm" ? "prop firm" : "broker"} comparison from our verification records.`;
+  for (const sentence of [verdict, context, "Not a recommendation."]) {
+    if (`${out} ${sentence}`.length > META_LIMIT) break;
+    out = `${out} ${sentence}`;
+  }
+  return out.length <= META_LIMIT ? out : `${out.slice(0, META_LIMIT - 3).trimEnd()}...`;
+}
+
 export function VsView({ a, b }: { a: PublicEntity; b: PublicEntity }) {
   const isBroker = a.type === "broker";
   const path = vsPath(a.type, a.slug, b.slug);
