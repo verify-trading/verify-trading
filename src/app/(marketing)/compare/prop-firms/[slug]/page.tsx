@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { EntityDetail } from "@/components/marketing/entity-detail";
-import { VsView, vsSummary } from "@/components/marketing/vs-view";
+import { VsView, vsMetaDescription } from "@/components/marketing/vs-view";
 import { getOfficialAssessment, getOfficialCountryScores } from "@/lib/compare/bts-l2";
 import { getPublicEntities, getPublicEntityRecord } from "@/lib/compare/entities";
 import { listableEntities, parseVsPair } from "@/lib/compare/insights";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (res.kind !== "ok") return { title: "Not found", robots: { index: false } };
     const meta = pageMetadata({
       title: `${res.a.name} vs ${res.b.name}: verdicts compared`,
-      description: vsSummary(res.a, res.b),
+      description: vsMetaDescription(res.a, res.b),
       path: res.canonical,
     });
     return res.indexed ? meta : { ...meta, robots: { index: false, follow: true } };
