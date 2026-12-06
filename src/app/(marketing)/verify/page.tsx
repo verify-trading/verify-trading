@@ -9,7 +9,7 @@ import { FREE_DAILY_ASK_LIMIT } from "@/lib/rate-limit/usage";
 
 const path = "/verify";
 const description =
-  "Is my broker regulated? Check any broker, prop firm or educator against regulator and court records and get a plain verdict with the source shown, before you deposit or buy a challenge.";
+  "Is my broker regulated? Check any broker, prop firm or educator against regulator and court records and get a plain verdict with the source shown.";
 
 export const metadata: Metadata = pageMetadata({ title: "Is My Broker Regulated? Verify Brokers & Prop Firms", description, path });
 

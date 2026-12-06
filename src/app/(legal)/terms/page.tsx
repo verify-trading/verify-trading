@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalDocument } from "@/components/legal/legal-document";
+import { pageMetadata } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
-  description: `Terms of use for ${getAppName()}.`,
-  alternates: { canonical: "/terms" },
-};
+  description: "The terms that govern your use of verify.trading on the website and in the iOS app: accounts, subscriptions, acceptable use and liability.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

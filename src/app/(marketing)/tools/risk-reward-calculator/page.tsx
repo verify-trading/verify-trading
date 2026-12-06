@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/tools/risk-reward-calculator";
 const description =
-  "Free risk to reward calculator: enter entry, stop loss and take profit to get the ratio, the distances in pips and the break-even win rate. Long and short trades.";
+  "Free risk to reward calculator: enter entry, stop loss and take profit to get the ratio, the distances in pips and the break-even win rate.";
 
 export const metadata: Metadata = pageMetadata({ title: "Risk to Reward Ratio Calculator", description, path });
 

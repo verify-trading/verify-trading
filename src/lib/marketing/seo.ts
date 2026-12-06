@@ -27,11 +27,13 @@ export function pageMetadata(input: {
   path: string;
   type?: "website" | "article";
   publishedTime?: string;
+  /** Emit the full title as-is instead of through the layout template (homepage only). */
+  absoluteTitle?: boolean;
 }): Metadata {
   const { title, description, path, type = "website", publishedTime } = input;
   const fullTitle = `${title} | ${getAppName()}`;
   return {
-    title,
+    title: input.absoluteTitle ? { absolute: fullTitle } : title,
     description,
     alternates: { canonical: path },
     openGraph: {

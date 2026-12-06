@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalDocument } from "@/components/legal/legal-document";
-import { getAppName } from "@/lib/site-config";
+import { pageMetadata } from "@/lib/marketing/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: `Privacy policy for ${getAppName()}.`,
-  alternates: { canonical: "/privacy" },
-};
+  description: "How verify.trading collects, uses and protects personal data, what the AI features send to third-party processors, and the choices you have.",
+  path: "/privacy",
+});
 
 // App Store 5.1.1(i)/5.1.2(i) requires this page to name what is collected, how, every use,
 // and each third party it is shared with. The "AI features" section must stay in step with the

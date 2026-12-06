@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 
 import { LegalDocument } from "@/components/legal/legal-document";
 import { JsonLd } from "@/components/seo/json-ld";
-import { webPageSchema } from "@/lib/marketing/seo";
+import { pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "Risk Disclosure",
-  description: `Trading risk disclosure for ${getAppName()}.`,
-  alternates: { canonical: "/risk-disclosure" },
-};
+const description =
+  "Trading leveraged products such as forex and CFDs carries a high risk of losing money. Read the verify.trading risk disclosure before acting on any record.";
+
+export const metadata: Metadata = pageMetadata({ title: "Risk Disclosure", description, path: "/risk-disclosure" });
 
 export default function RiskDisclosurePage() {
   return (
     <>
-    <JsonLd data={webPageSchema({ name: "Risk Disclosure", description: `Trading risk disclosure for ${getAppName()}.`, path: "/risk-disclosure" })} />
+    <JsonLd data={webPageSchema({ name: "Risk Disclosure", description, path: "/risk-disclosure" })} />
     <LegalDocument
       eyebrow="Risk"
       title="Risk Disclosure"

@@ -8,7 +8,7 @@ import { pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 
 const path = "/trust";
 const description =
-  "How verify.trading stays independent: no affiliate commissions or paid placements, an evidence-only verdict model, how AI is used, review dates and how to request a correction.";
+  "How verify.trading stays independent: no affiliate commissions or paid placements, an evidence-only verdict model and how to request a correction.";
 
 export const metadata: Metadata = pageMetadata({ title: "Trust & Independence: How We Work", description, path });
 

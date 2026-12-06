@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
+
+import { pageMetadata } from "@/lib/marketing/seo";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 
 import { AcceptanceForm } from "./acceptance-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Affiliate Partner Programme Terms",
   description:
-    "Review the verify.trading Affiliate Partner Programme Terms before joining as a partner.",
-  // Same inherited-canonical bug as the contact page: without this the page
-  // claims the homepage as its canonical.
-  alternates: { canonical: "/affiliate-terms" },
-};
+    "The verify.trading Affiliate Partner Programme terms: eligibility, the 30% recurring commission, promotion rules, payouts and termination.",
+  path: "/affiliate-terms",
+});
 
 const terms = [
   {

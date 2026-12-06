@@ -1,5 +1,7 @@
 import { BlogClient, readingTimeMinutes as htmlReadingMinutes, type BlogArticle } from "babylovegrowth-next-js-blog";
 
+import { getSiteUrl } from "@/lib/site-config";
+
 import { BLOG_CATEGORIES, type BlogCard, type BlogCategory } from "./categories";
 import { getPost, POSTS, readingTimeMinutes } from "./posts";
 
@@ -123,7 +125,19 @@ export function cleanArticleHtml(html: string, heroUrl?: string | null): string 
   }
   // Their footer credit link ("Created with BabyLoveGrowth technology").
   out = out.replace(/<p>\s*<a\b[^>]*babylovegrowth\.ai[^>]*>[^<]*<\/a>\s*<\/p>/gi, "");
-  return removeDivBlocks(out, "data-blg-cta").trim();
+  return removeDivBlocks(relativizeInternalLinks(out), "data-blg-cta").trim();
+}
+
+// Vendor content links to our own pages by absolute URL, often on the bare apex
+// domain, which 308-redirects to www. Serve internal links relative instead so
+// crawlers never follow an internal redirect hop.
+const internalHrefPattern = () => {
+  const host = new URL(getSiteUrl()).hostname.replace(/^www\./, "").replace(/\./g, "\\.");
+  return new RegExp(`(href\\s*=\\s*["'])https?://(?:www\\.)?${host}(/[^"']*)?(["'])`, "gi");
+};
+
+export function relativizeInternalLinks(html: string): string {
+  return html.replace(internalHrefPattern(), (_m, pre: string, path: string | undefined, post: string) => `${pre}${path || "/"}${post}`);
 }
 
 /** Remove every <div …attr…> block, matching nested divs by depth (regex alone can't). */

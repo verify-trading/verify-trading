@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categorize, cleanArticleHtml, stripActiveContent } from "@/lib/blog/feed";
+import { categorize, cleanArticleHtml, relativizeInternalLinks, stripActiveContent } from "@/lib/blog/feed";
 
 describe("blog feed", () => {
   it("maps BabyLoveGrowth keywords onto our categories", () => {
@@ -24,5 +24,21 @@ describe("blog feed", () => {
       '<div data-blg-cta="after_tldr" style="a"><div><div>CTA <div>deep</div></div></div></div><h2>Next</h2>' +
       '<p><img src="https://cdn.example/other.png"></p>\n<p><a href="https://www.babylovegrowth.ai" target="_blank">Created with BabyLoveGrowth technology</a></p>';
     expect(cleanArticleHtml(html, hero)).toBe('<p>Intro</p><h2>Next</h2><p><img src="https://cdn.example/other.png"></p>');
+  });
+
+  it("rewrites absolute internal links (apex and www) to relative so no internal link hits a 308", () => {
+    const html =
+      '<a href="https://verify.trading/glossary/slippage">a</a>' +
+      "<a href='http://www.verify.trading/journal'>b</a>" +
+      '<a href="https://verify.trading">home</a>' +
+      '<a href="https://www.notverify.trading/x">external</a>' +
+      '<a href="https://example.com/verify.trading/x">unrelated</a>';
+    expect(relativizeInternalLinks(html)).toBe(
+      '<a href="/glossary/slippage">a</a>' +
+        "<a href='/journal'>b</a>" +
+        '<a href="/">home</a>' +
+        '<a href="https://www.notverify.trading/x">external</a>' +
+        '<a href="https://example.com/verify.trading/x">unrelated</a>',
+    );
   });
 });

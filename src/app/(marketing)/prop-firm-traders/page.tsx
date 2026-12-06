@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/prop-firm-traders";
 const description =
-  "Tools for prop firm challenge traders: verify a firm before you pay, see the news that breaks news rules, track your target and drawdown in a journal, and fix the habits that breach rules.";
+  "Tools for prop firm challenge traders: verify a firm before you pay, see the news that breaks news rules, and track your target and drawdown in a journal.";
 
 export const metadata: Metadata = pageMetadata({ title: "Prop Firm Challenge Tools: Verify, Track & Pass", description, path });
 

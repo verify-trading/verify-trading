@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/retail-traders";
 const description =
-  "Tools for retail forex and CFD traders: check brokers against regulator records, size every position with free calculators, and get market context before you risk money.";
+  "Tools for retail forex and CFD traders: check brokers against regulator records, size every position with free calculators, and get market context first.";
 
 export const metadata: Metadata = pageMetadata({ title: "Trading Tools for Retail Traders", description, path });
 
