@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/economic-calendar";
 const description =
-  "A forex economic calendar with seven days of events across eight major economies, impact levels, forecast and previous figures, filters and an AI risk level. Plan around red-folder news.";
+  "A forex economic calendar with seven days of events across eight major economies, impact levels, forecast and previous figures, and an AI risk level.";
 
 export const metadata: Metadata = pageMetadata({ title: "Economic Calendar for Forex Traders", description, path });
 

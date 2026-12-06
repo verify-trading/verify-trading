@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToolsPage } from "@/components/tools/tools-page";
-import { itemListSchema } from "@/lib/marketing/seo";
+import { itemListSchema, pageMetadata } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Free Trading Calculators",
   description: `Free trading tools from ${getAppName()} — lot size, risk/reward, pip value, margin, profit/loss, and compound-growth calculators, all in one place.`,
-  alternates: { canonical: "/tools" },
-};
+  path: "/tools",
+});
 
 // Kept in sync with CALCULATORS in tools-page.tsx, which is a client module and so can't be imported here.
 const CALCULATOR_GUIDES = [

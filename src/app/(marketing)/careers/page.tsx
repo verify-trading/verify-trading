@@ -6,7 +6,7 @@ import { pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 
 const path = "/careers";
 const description =
-  "Careers at Verify Trading Limited. No open roles right now, but we are keen to hear from traders, engineers and researchers who care about independent verification.";
+  "Careers at Verify Trading Limited. No open roles right now, but we want to hear from traders, engineers and researchers who care about verification.";
 
 export const metadata: Metadata = pageMetadata({ title: "Careers at verify.trading", description, path });
 

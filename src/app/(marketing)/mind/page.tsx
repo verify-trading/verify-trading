@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/mind";
 const description =
-  "Trading psychology AI: a 30-question assessment scores five habits under pressure and draws your discipline radar, then a voice Companion helps you talk it through. Part of Pro.";
+  "Trading psychology AI: a 30-question assessment scores five habits under pressure and draws your discipline radar, with a voice Companion. Part of Pro.";
 
 export const metadata: Metadata = pageMetadata({ title: "Trading Psychology App: Assessment & AI Coach", description, path });
 

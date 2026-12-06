@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/faq";
 const description =
-  "Frequently asked questions about verify.trading: what it is, what is free, how verdicts work, which markets are covered, and where to find product-specific answers.";
+  "Frequently asked questions about verify.trading: what it is, what is free, how verdicts work, which markets are covered and where to find more answers.";
 
 export const metadata: Metadata = pageMetadata({ title: "FAQ: Common Questions About verify.trading", description, path });
 

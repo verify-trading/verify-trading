@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/tools/margin-calculator";
 const description =
-  "Free forex margin calculator: enter the pair, lot size, price and leverage to see the margin a broker holds for the position, in USD, GBP or EUR. Understand margin calls.";
+  "Free forex margin calculator: enter the pair, lot size, price and leverage to see the margin a broker holds, in USD, GBP or EUR.";
 
 export const metadata: Metadata = pageMetadata({ title: "Forex Margin Calculator", description, path });
 

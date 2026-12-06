@@ -18,14 +18,15 @@ import {
 } from "lucide-react";
 
 import { SectionEyebrow, surface } from "@/components/landing/section-primitives";
+import { pageMetadata } from "@/lib/marketing/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Affiliate Programme — Earn 30% Recurring",
   description:
     "Turn referrals into recurring revenue. Earn 30% commission every month, for every Pro member you refer to verify.trading. No caps, no expiry.",
-  alternates: { canonical: "/affiliates" },
-};
+  path: "/affiliates",
+});
 
 const APPLY_URL = "/affiliate-terms";
 const SUPPORT_EMAIL = "affiliates@verify.trading";

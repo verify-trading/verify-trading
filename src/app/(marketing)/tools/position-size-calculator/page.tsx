@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/tools/position-size-calculator";
 const description =
-  "Free forex position size calculator: enter your account size, risk percentage, stop loss in pips and pair to get the lot size, risk amount and pip value. Works in USD, GBP and EUR.";
+  "Free forex position size calculator: enter account size, risk percentage, stop loss in pips and pair to get lot size, risk amount and pip value.";
 
 export const metadata: Metadata = pageMetadata({ title: "Position Size Calculator (Forex Lot Size)", description, path });
 

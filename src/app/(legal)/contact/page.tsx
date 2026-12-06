@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { pageMetadata } from "@/lib/marketing/seo";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -11,14 +13,14 @@ import {
   MessageCircle,
 } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description:
-    "Contact Verify Trading Limited for company, support, partnership, and product enquiries.",
-  // Without this the page inherits the root layout's canonical ("/") and
-  // tells Google the contact page is a duplicate of the homepage.
-  alternates: { canonical: "/contact" },
-};
+    "Contact Verify Trading Limited for company, support, partnership and product enquiries, including corrections to a broker or prop firm record.",
+  // pageMetadata sets the canonical; without one the page inherits the root
+  // layout's "/" and tells Google the contact page duplicates the homepage.
+  path: "/contact",
+});
 
 const socialLinks = [
   {

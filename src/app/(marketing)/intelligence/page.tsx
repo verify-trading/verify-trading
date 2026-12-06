@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/marketing/seo";
 
 const path = "/intelligence";
 const description =
-  "A daily pre-session market brief on gold, oil, the dollar and major FX pairs, with a bias, a key level and a one-line verdict for each. Context before you sit down to trade.";
+  "A daily pre-session market brief on gold, oil, the dollar and major FX pairs, with a bias, a key level and a one-line verdict for each.";
 
 export const metadata: Metadata = pageMetadata({ title: "Daily Market Brief for Forex & Gold Traders", description, path });
 

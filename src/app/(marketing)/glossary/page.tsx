@@ -9,7 +9,7 @@ import { definedTermSetSchema, itemListSchema, pageMetadata } from "@/lib/market
 
 const path = "/glossary";
 const description =
-  "A plain-English trading glossary: pip, lot size, leverage, drawdown, daily loss limit, consistency rule, FSCS, CySEC ICF, red-folder news and more, each with an example.";
+  "A plain-English trading glossary: pip, lot size, leverage, drawdown, daily loss limit, consistency rule, FSCS, red-folder news and more, with examples.";
 
 export const metadata: Metadata = pageMetadata({ title: "Trading & Prop Firm Glossary (A-Z)", description, path });
 

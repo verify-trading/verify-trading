@@ -5,17 +5,16 @@ import { APP_ICONS, type AppIconKey } from "@/components/icons/app-icons";
 import { MethodologyModels } from "@/components/marketing/methodology-models";
 import { Breadcrumbs, CtaBand, FaqSection, PageHero, Section } from "@/components/marketing/primitives";
 import { JsonLd } from "@/components/seo/json-ld";
-import { webPageSchema } from "@/lib/marketing/seo";
+import { pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const path = "/methodology";
 
-export const metadata: Metadata = {
-  title: "How We Verify Brokers & Prop Firms",
-  description: `How ${getAppName()} assesses brokers, prop firms and trading educators: our funding model, data sources, assessment rules and the limits of what any record can tell you.`,
-  alternates: { canonical: path },
-};
+const description =
+  "How verify.trading assesses brokers, prop firms and trading educators: our funding model, data sources, assessment rules and the limits of any record.";
+
+export const metadata: Metadata = pageMetadata({ title: "How We Verify Brokers & Prop Firms", description, path });
 
 const card = "rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,rgba(76,110,245,0.09),rgba(255,255,255,0.015)_55%)]";
 const iconTile = "flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--vt-blue)]/15 text-[#8fa5ff]";
@@ -118,7 +117,7 @@ export default function MethodologyPage() {
   const app = getAppName();
   return (
     <>
-      <JsonLd data={webPageSchema({ name: "How We Verify Brokers & Prop Firms", description: `How ${app} assesses brokers, prop firms and trading educators: our funding model, data sources, assessment rules and the limits of what any record can tell you.`, path })} />
+      <JsonLd data={webPageSchema({ name: "How We Verify Brokers & Prop Firms", description, path })} />
       <Breadcrumbs crumbs={[{ name: "Methodology", path }]} />
       <PageHero
         eyebrow="Methodology"
