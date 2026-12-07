@@ -113,7 +113,7 @@ export default async function ForexVsFuturesPropFirmsPage() {
         ]}
       />
       <JsonLd data={faqPageSchema(FAQS)} />
-      <JsonLd data={collectionPageSchema({ name: "Forex vs Futures Prop Firms: Which Should You Choose?", description: "Forex and futures prop firms differ in the markets you trade, how drawdown is calculated and how you pay. Side-by-side comparison with verified firm examples from each side.", path })} />
+      <JsonLd data={collectionPageSchema({ name: "Forex vs Futures Prop Firms: Which Should You Choose?", description: "Forex and futures prop firms differ in the markets you trade, how drawdown is calculated and how you pay. Side-by-side comparison with verified firm examples from each side.", path, dateModified: REVIEWED })} />
       {/* The list items mirror the page's own link targets: a firm's record page where one exists, the register search otherwise. */}
       <JsonLd data={itemListSchema({ name: "Forex vs Futures Prop Firms: Which Should You Choose?", items: exampleGroups.flatMap((group) => group.firms).map(({ name, entity }) => ({ name, path: entity && isSeoWorthy(entity) ? entityPath(entity) : `/compare/prop-firms?q=${encodeURIComponent(name)}` })) })} />
 

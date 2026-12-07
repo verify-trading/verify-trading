@@ -7,7 +7,7 @@ import { Breadcrumbs, Byline, CtaBand } from "@/components/marketing/primitives"
 import { JsonLd } from "@/components/seo/json-ld";
 import { NOT_ADVICE_STATEMENT } from "@/lib/marketing/copy";
 import { GLOSSARY, GLOSSARY_REVIEWED, getTerm } from "@/lib/marketing/glossary";
-import { definedTermSchema, pageMetadata } from "@/lib/marketing/seo";
+import { definedTermSchema, pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 import { POSTS } from "@/lib/blog/posts";
 
 type Props = { params: Promise<{ term: string }> };
@@ -36,6 +36,8 @@ export default async function GlossaryTermPage({ params }: Props) {
   return (
     <>
       <JsonLd data={definedTermSchema({ term: t.term, slug: t.slug, description: t.short })} />
+      {/* DefinedTerm carries no dates, so the page-level WebPage node holds the glossary review date. */}
+      <JsonLd data={webPageSchema({ name: `What is ${t.term}?`, description: t.short, path, dateModified: GLOSSARY_REVIEWED })} />
       <Breadcrumbs crumbs={[{ name: "Glossary", path: "/glossary" }, { name: t.term, path }]} />
       <article className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--vt-coral)]">{t.category}</p>

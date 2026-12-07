@@ -10,7 +10,7 @@ import type { PublicEntity } from "@/lib/compare/entities";
 import { entityPath, VERDICT_RANK, vsPath } from "@/lib/compare/insights";
 import { getRegulator } from "@/lib/compare/regulators";
 import { INDEPENDENCE_STATEMENT, NOT_ADVICE_STATEMENT } from "@/lib/marketing/copy";
-import { itemListSchema, webPageSchema } from "@/lib/marketing/seo";
+import { itemListSchema, latestDate, webPageSchema } from "@/lib/marketing/seo";
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
@@ -116,7 +116,7 @@ export function VsView({ a, b }: { a: PublicEntity; b: PublicEntity }) {
 
   return (
     <>
-      <JsonLd data={webPageSchema({ name: `${a.name} vs ${b.name}`, description: vsSummary(a, b), path })} />
+      <JsonLd data={webPageSchema({ name: `${a.name} vs ${b.name}`, description: vsSummary(a, b), path, dateModified: latestDate(a.updatedAt, b.updatedAt) })} />
       {/* The two records this page compares, as the list the comparison is built from. */}
       <JsonLd data={itemListSchema({ name: `${a.name} vs ${b.name}`, items: names.map((e) => ({ name: e.name, path: entityPath(e) })) })} />
       <Breadcrumbs crumbs={[crumb, { name: `${a.name} vs ${b.name}`, path }]} />

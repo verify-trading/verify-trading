@@ -121,7 +121,7 @@ export default async function ForexPropFirmsPage() {
         ]}
       />
       <JsonLd data={faqPageSchema(FAQS)} />
-      <JsonLd data={collectionPageSchema({ name: "Compare Forex Prop Firms: Fees, Rules & Drawdown", description: "FTMO, The5ers and FundingPips compared on their standard 2-step $100K challenges: fees, profit targets, drawdown and profit split, with the Verify Trading verdict for each.", path })} />
+      <JsonLd data={collectionPageSchema({ name: "Compare Forex Prop Firms: Fees, Rules & Drawdown", description: "FTMO, The5ers and FundingPips compared on their standard 2-step $100K challenges: fees, profit targets, drawdown and profit split, with the Verify Trading verdict for each.", path, dateModified: REVIEWED })} />
       {/* The list items mirror the page's own link targets: a firm's record page where one exists, the register search otherwise. */}
       <JsonLd data={itemListSchema({ name: "Compare Forex Prop Firms: Fees, Rules & Drawdown", items: rows.map(({ firm, entity }) => ({ name: firm.name, path: entity && isSeoWorthy(entity) ? entityPath(entity) : `/compare/prop-firms?q=${encodeURIComponent(firm.name)}` })) })} />
 
