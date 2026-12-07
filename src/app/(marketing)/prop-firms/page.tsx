@@ -4,6 +4,9 @@ import { BusinessPage } from "@/components/marketing/business-page";
 import { PAGE_FAQS } from "@/lib/marketing/faqs";
 import { pageMetadata } from "@/lib/marketing/seo";
 
+/** Last change to this page's copy; drives WebPage dateModified. */
+export const UPDATED = "2026-11-03";
+
 const path = "/prop-firms";
 const description =
   "How prop firms are assessed on verify.trading, how to request a correction to your record, and our independence policy: no paid placement or commissions.";
@@ -14,6 +17,7 @@ export default function PropFirmsPage() {
   return (
     <BusinessPage
       path={path}
+      updated={UPDATED}
       name="For Prop Firms"
       description={description}
       eyebrow="For prop firms"
