@@ -35,6 +35,8 @@ export function BusinessPage(p: {
   entityNoun: string;
   faqs: Faq[];
   related?: LinkCard[];
+  /** Date this page's copy last changed (YYYY-MM-DD), emitted as WebPage dateModified. */
+  updated?: string;
 }) {
   const location = p.path.slice(1);
   const cards: CardItem[] = p.assessed.slice(0, 3).map((a) => ({
@@ -44,7 +46,7 @@ export function BusinessPage(p: {
 
   return (
     <>
-      <JsonLd data={webPageSchema({ name: p.name, description: p.description, path: p.path })} />
+      <JsonLd data={webPageSchema({ name: p.name, description: p.description, path: p.path, dateModified: p.updated })} />
       <Breadcrumbs crumbs={[{ name: p.name, path: p.path }]} />
       <PageHero
         eyebrow={p.eyebrow}

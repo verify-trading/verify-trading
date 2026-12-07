@@ -5,6 +5,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 import { getAppName } from "@/lib/site-config";
 
+/** Last change to this page (meta copy rewritten in the Ahrefs round); drives WebPage dateModified. */
+export const UPDATED = "2026-12-06";
+
 const description =
   "Trading leveraged products such as forex and CFDs carries a high risk of losing money. Read the verify.trading risk disclosure before acting on any record.";
 
@@ -13,7 +16,7 @@ export const metadata: Metadata = pageMetadata({ title: "Risk Disclosure", descr
 export default function RiskDisclosurePage() {
   return (
     <>
-    <JsonLd data={webPageSchema({ name: "Risk Disclosure", description, path: "/risk-disclosure" })} />
+    <JsonLd data={webPageSchema({ name: "Risk Disclosure", description, path: "/risk-disclosure", dateModified: UPDATED })} />
     <LegalDocument
       eyebrow="Risk"
       title="Risk Disclosure"
