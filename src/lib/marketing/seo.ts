@@ -71,13 +71,28 @@ export function breadcrumbSchema(crumbs: Crumb[]): SchemaOrgObject {
   };
 }
 
-export function webPageSchema(input: { name: string; description: string; path: string }): SchemaOrgObject {
+/** Latest of the given ISO date strings, or undefined when none is set. Never invents a date. */
+export const latestDate = (...dates: Array<string | null | undefined>): string | undefined => {
+  const set = dates.filter((d): d is string => Boolean(d));
+  return set.length ? set.reduce((a, b) => (a > b ? a : b)) : undefined;
+};
+
+export function webPageSchema(input: {
+  name: string;
+  description: string;
+  path: string;
+  /** Real review/update dates only — omit rather than fabricate. */
+  datePublished?: string | null;
+  dateModified?: string | null;
+}): SchemaOrgObject {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: input.name,
     description: input.description,
     url: abs(input.path),
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
     isPartOf: { "@type": "WebSite", name: getAppName(), url: getSiteUrl() },
   };
 }
@@ -279,13 +294,22 @@ export function entityReviewSchema(input: {
   };
 }
 
-export function collectionPageSchema(input: { name: string; description: string; path: string }): SchemaOrgObject {
+export function collectionPageSchema(input: {
+  name: string;
+  description: string;
+  path: string;
+  /** Real review/update dates only — omit rather than fabricate. */
+  datePublished?: string | null;
+  dateModified?: string | null;
+}): SchemaOrgObject {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: input.name,
     description: input.description,
     url: abs(input.path),
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
     isPartOf: { "@type": "WebSite", name: getAppName(), url: getSiteUrl() },
   };
 }

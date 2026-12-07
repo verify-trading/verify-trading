@@ -131,6 +131,7 @@ export default function TradervueVsVerifyTradingPage() {
           name: "Tradervue vs Verify.Trading: Which Trading Journal Fits Your Needs?",
           description,
           path,
+          dateModified: REVIEWED,
         })}
       />
 

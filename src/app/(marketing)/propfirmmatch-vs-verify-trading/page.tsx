@@ -166,6 +166,7 @@ export default function PropFirmMatchVsVerifyTradingPage() {
           name: "Prop Firm Match vs Verify Trading: Which Should Traders Trust?",
           description,
           path,
+          dateModified: REVIEWED,
         })}
       />
 

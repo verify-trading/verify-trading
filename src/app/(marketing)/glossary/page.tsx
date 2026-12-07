@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Breadcrumbs, CtaBand, PageHero, Section } from "@/components/marketing/primitives";
 import { JsonLd } from "@/components/seo/json-ld";
 import { NOT_ADVICE_STATEMENT } from "@/lib/marketing/copy";
-import { GLOSSARY, glossaryLetters, sortedGlossary } from "@/lib/marketing/glossary";
-import { definedTermSetSchema, itemListSchema, pageMetadata } from "@/lib/marketing/seo";
+import { GLOSSARY, GLOSSARY_REVIEWED, glossaryLetters, sortedGlossary } from "@/lib/marketing/glossary";
+import { definedTermSetSchema, itemListSchema, pageMetadata, webPageSchema } from "@/lib/marketing/seo";
 
 const path = "/glossary";
 const description =
@@ -20,6 +20,7 @@ export default function GlossaryIndexPage() {
   return (
     <>
       <JsonLd data={definedTermSetSchema({ terms: sorted })} />
+      <JsonLd data={webPageSchema({ name: "Trading & Prop Firm Glossary (A-Z)", description, path, dateModified: GLOSSARY_REVIEWED })} />
       <JsonLd data={itemListSchema({ name: "Trading glossary", items: sorted.map((t) => ({ name: t.term, path: `${path}/${t.slug}` })) })} />
       <Breadcrumbs crumbs={[{ name: "Glossary", path }]} />
       <PageHero

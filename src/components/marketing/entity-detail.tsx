@@ -161,7 +161,7 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
 
   return (
     <>
-      <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path })} />
+      <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path, dateModified: e.updatedAt })} />
       {/* Google requires a rating on a Review: an unscored record emits no Review markup rather than an incomplete one. */}
       {e.score !== null ? (
         <JsonLd
@@ -495,7 +495,7 @@ function GuruDetail({ entity: e }: { entity: PublicEntity }) {
 
   return (
     <>
-      <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path })} />
+      <JsonLd data={webPageSchema({ name: `${e.name} verification record`, description, path, dateModified: e.updatedAt })} />
       {/* Guru records carry no numeric score, and a Review without a rating is invalid markup — so no Review here. */}
       <Breadcrumbs crumbs={[{ name: LIST_CRUMB.guru, path: listPath }, { name: e.name, path }]} />
 
