@@ -47,7 +47,9 @@ describe("glossary registry", () => {
     expect(GLOSSARY.length).toBeGreaterThanOrEqual(30);
   });
   it("resolves every related term and blog link", () => {
-    const slugs = new Set(POSTS.map((p) => p.slug));
+    // Remote (BabyLoveGrowth) posts are live but not in POSTS; list each one explicitly.
+    const REMOTE_POSTS = ["slippage-in-trading"];
+    const slugs = new Set([...POSTS.map((p) => p.slug), ...REMOTE_POSTS]);
     for (const t of GLOSSARY) {
       expect(t.short.length, t.slug).toBeGreaterThan(40);
       expect(t.related.length, t.slug).toBeGreaterThanOrEqual(2);

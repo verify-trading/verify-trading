@@ -74,7 +74,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     points: ["Most common in fast markets and around news.", "A stop is not a guaranteed exit price.", "Allow for it when sizing risk."],
     related: ["stop-loss", "spread", "red-folder-news"],
-    links: [{ href: "/economic-calendar", label: "Economic calendar" }],
+    links: [{ href: "/blog/slippage-in-trading", label: "What is slippage in trading: full guide" }, { href: "/economic-calendar", label: "Economic calendar" }],
   },
   {
     slug: "leverage",

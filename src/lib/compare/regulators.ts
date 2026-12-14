@@ -41,6 +41,8 @@ export type Regulator = {
   registerLabel: string;
   /** What to search for on the register. */
   lookupHint: string;
+  /** Optional in-depth blog guide on checking this regulator's register. */
+  guide?: { href: string; label: string };
 };
 
 const R = (r: Regulator): Regulator => r;
@@ -56,6 +58,7 @@ export const REGULATORS: Regulator[] = [
       "FCA product rules cap retail leverage on CFDs (30:1 on major currency pairs) and require negative balance protection.",
     ],
     registerUrl: "https://register.fca.org.uk", registerLabel: "FCA Financial Services Register", lookupHint: "the firm's name or its Firm Reference Number (FRN)",
+    guide: { href: "/blog/how-to-check-if-a-broker-is-fca-regulated", label: "Step-by-step guide: how to check if a broker is FCA regulated" },
   }),
   R({
     slug: "cysec", engine: ["CYSEC"], code: "CySEC", match: ["CySEC|Cyprus"], name: "Cyprus Securities and Exchange Commission", country: "Cyprus", standing: "regional",
