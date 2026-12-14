@@ -657,7 +657,7 @@ export const MORE_POSTS: BlogPost[] = [
           "Search for complaints from people who have paid them, especially about refunds and cancelled subscriptions.",
         ],
       },
-      { type: "callout", text: "You can run this check in [Ask](/ask) by typing \"Is [guru name] legitimate?\". The traders register at [/compare/traders](/compare/traders) shows the record and the source behind each verdict." },
+      { type: "callout", text: "You can run this check on [verify.trading](/verify) by typing \"Is [guru name] legitimate?\". The traders register at [/compare/traders](/compare/traders) shows the record and the source behind each verdict." },
       { type: "h2", text: "Is the guru allowed to promote financial products?" },
       { type: "p", text: "In the UK, promoting investments or trading products to the public is regulated. A promotion generally has to be made or approved by an authorised firm, and the FCA has taken action against social media finfluencers over unauthorised promotions. Other countries have their own rules. A guru who promotes a specific broker or product without any regulated status is a risk to you and, in some places, to themselves." },
       { type: "h2", text: "What a genuine educator looks like" },
@@ -727,7 +727,7 @@ export const MORE_POSTS: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "A fixed monthly return is promised or implied, for example \"20% a month\".",
+          "A fixed monthly return is promised or implied, as if trading paid a steady salary.",
           "Signals arrive without a stop loss, or the stop is added only after the trade goes against you.",
           "Results are posted in pips or as percentages with no account size or risk per trade.",
           "Free and VIP tiers where the free group only ever sees winners, to sell the paid tier.",
@@ -739,7 +739,7 @@ export const MORE_POSTS: BlogPost[] = [
       { type: "p", text: "Copy trading links your account to a provider's so trades are placed automatically. It removes the delay of manual signals, but it also removes your chance to skip a trade, and the provider's position size is scaled onto your account. The same checks apply: a verified history, the largest drawdown, how the provider is paid, and whether the copy platform and the broker are regulated where you live." },
       { type: "h2", text: "When signals can be useful" },
       { type: "p", text: "A signal can work as a learning tool if you treat it as a trade idea to test, not an instruction to follow. Check the idea against your own rules: does the stop sit at a level that makes sense, is the risk to reward acceptable, and does the position size fit your account? If you cannot explain why a trade makes sense, you are trusting the sender, not the trade." },
-      { type: "p", text: "verify.trading does not sell signals. In [Ask](/ask) you can paste a trade idea with its entry, stop and target, and the trade verification engine scores it against a fixed set of rules and tells you its biggest weakness. You can also type a signal group's name to check its record." },
+      { type: "p", text: "verify.trading does not sell signals. In the Ask tab ([see how it works](/how-it-works)) you can paste a trade idea with its entry, stop and target, and the trade verification engine scores it against a fixed set of rules and tells you its biggest weakness. You can also type a signal group's name to check its record." },
       { type: "h2", text: "The short answer" },
       { type: "p", text: "Most paid signals are not worth it, because their edge cannot be verified and the costs are certain. If you do pay for one, demand an independently tracked record, size every trade yourself, and keep a journal so you can measure whether the service helps or hurts." },
     ],
