@@ -447,7 +447,7 @@ export function HomepageSections() {
           visual={<AskVisual />}
         >
           <p>
-            Upload a trading chart and ask questions about the price action you see. Use Ask to explore trends, discuss a potential setup and understand unfamiliar trading concepts. Add the instrument, timeframe and your question to give the analysis more context.
+            Upload a trading chart and ask questions about the price action you see. Use Ask to explore trends, get a second opinion on your own setup and understand unfamiliar trading concepts. Add the instrument, timeframe and your question to give the analysis more context.
           </p>
           <h3 className="pt-1 text-lg font-semibold tracking-tight text-white">Understand the Reasoning Behind the Analysis</h3>
           <p>

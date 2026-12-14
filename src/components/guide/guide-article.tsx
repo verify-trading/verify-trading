@@ -97,8 +97,8 @@ export const PROMPT_GROUPS: PromptGroup[] = [
       "What are the risks to watch out for in today's session?",
       "Give me the momentum and volatility outlook for today.",
       "Brief me on Gold before London open today.",
-      "Is gold bullish or bearish today?",
-      "Bias for [Ethereum / Bitcoin / instrument] today.",
+      "What is the market context for gold today?",
+      "Review my [bullish / bearish] [Ethereum / Bitcoin / instrument] analysis: [your reasoning]. Entry: [price], SL: [price], TP: [price].",
       "What if core CPI comes in hot? What does it mean for gold?",
       "How risky is today's US PPI for gold?",
       "When is the next Fed event, and what is the market expecting?",
@@ -228,7 +228,7 @@ const GUIDE_FAQS = [
   },
   {
     q: "Will verify.trading give me trades to take?",
-    a: "No. ITVE scores the trade idea you submit, using your own entry, stop loss and target, and never invents levels. Briefs are market context. The decision is always yours.",
+    a: "No. verify.trading does not provide signals or trade recommendations. Ask evaluates the analysis you submit, using your own entry, stop loss and target, and gives a second opinion on its strengths, weaknesses and risks. It never invents levels or endorses a trade. Briefs are market context. The decision is always yours.",
   },
   {
     q: "Can I download this guide?",
@@ -393,7 +393,7 @@ export function GuideArticle() {
         <h3 className="mt-10 text-lg font-semibold tracking-tight text-white">Power user prompts: combine checks in one question</h3>
         <ol className="mt-4 max-w-3xl list-decimal space-y-2 pl-5 text-[15px] leading-7 text-slate-200 marker:text-[var(--vt-coral)]/70">
           <li>Is [broker name] legitimate, regulated, and safe? Include trust score, proof, and real user reviews.</li>
-          <li>Analyze this trade idea: [instrument], Long/Short, Entry: [price], SL: [price], TP: [price]. Include probability, risk-to-reward, key levels, and invalidation.</li>
+          <li>Analyze this trade idea: [instrument], Long/Short, Entry: [price], SL: [price], TP: [price]. Give me a second opinion on its strengths, weaknesses, risk-to-reward and invalidation.</li>
           <li>Check [guru/signal name] for legitimacy, FCA status, track record, broker referral income, and real performance. Should I follow or pay?</li>
           <li>Verify [broker name] and compare it with [broker name]. Include trust score, regulation, fees, spreads, leverage, and user feedback.</li>
           <li>Is this a good time to trade [instrument]? Include market sentiment, catalysts and risks.</li>
