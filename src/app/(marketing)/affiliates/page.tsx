@@ -133,7 +133,7 @@ function WhyPartnerSection() {
       icon: Target,
       theme: "coral",
       title: "Real product, real demand",
-      body: "verify.trading helps traders verify brokers and signals — a genuine pain point that converts naturally.",
+      body: "verify.trading helps traders verify brokers, prop firms and signal sellers — a genuine pain point that converts naturally.",
     },
     {
       icon: Calendar,
@@ -292,8 +292,8 @@ function WhyTradersChooseSection() {
     {
       icon: TrendingUp,
       theme: "blue",
-      title: "Signal authenticity",
-      body: "Cut through the noise. Verify trading signals against real market data — no fake promises.",
+      title: "Check signal sellers",
+      body: "Cut through the noise. Check who is selling signals before anyone pays — no fake promises.",
     },
     {
       icon: Zap,

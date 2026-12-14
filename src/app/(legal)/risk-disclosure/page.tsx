@@ -40,7 +40,7 @@ export default function RiskDisclosurePage() {
           title: "Your responsibility",
           paragraphs: [
             "Users remain responsible for position sizing, order execution, broker selection, tax obligations, and compliance with applicable laws and regulations.",
-            "If the product adds signals, subscriptions, or affiliate relationships, update this disclosure to describe those activities clearly.",
+            "verify.trading does not provide trading signals, buy or sell recommendations, or trade instructions. When you submit your own analysis, the platform evaluates it and gives a second opinion; it does not endorse or issue a trade.",
           ],
         },
       ]}
