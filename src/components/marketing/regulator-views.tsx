@@ -213,6 +213,13 @@ export function RegulatorHub({ hub, uniqueCode, others }: { hub: HubStats; uniqu
                 {r.registerLabel} <ExternalLink className="size-3.5" aria-hidden />
               </a>
             ) : null}
+            {r.guide ? (
+              <p className="mt-3 text-sm">
+                <Link href={r.guide.href} className="inline-flex items-center gap-1 font-medium text-[var(--vt-blue)] hover:underline">
+                  {r.guide.label} <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </p>
+            ) : null}
           </Block>
 
           <Block id="brokers" title={`Brokers licensed by ${r.code}`} intro={`Brokers with an active ${r.code} licence verified on the register in our latest research. Sorted by score, best first${n > ROW_CAP ? `. Showing ${ROW_CAP} of ${n.toLocaleString("en-GB")}` : ""}.`}>
