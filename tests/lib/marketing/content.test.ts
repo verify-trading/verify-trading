@@ -16,9 +16,9 @@ const words = (post: (typeof POSTS)[number]) =>
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 describe("blog registry", () => {
-  it("has 8-12 posts with unique slugs", () => {
+  it("has 8-20 posts with unique slugs", () => {
     expect(POSTS.length).toBeGreaterThanOrEqual(8);
-    expect(POSTS.length).toBeLessThanOrEqual(12);
+    expect(POSTS.length).toBeLessThanOrEqual(20);
     expect(new Set(POSTS.map((p) => p.slug)).size).toBe(POSTS.length);
   });
   it("has descriptions sized for meta tags and real article length", () => {

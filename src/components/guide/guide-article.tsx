@@ -18,7 +18,7 @@ import { FREE_DAILY_ASK_LIMIT } from "@/lib/rate-limit/usage";
 
 export const GUIDE_PATH = "/guide";
 const GUIDE_PDF_PATH = "/guide-pdf";
-export const GUIDE_REVIEWED = "2026-10-29";
+export const GUIDE_REVIEWED = "2026-12-14";
 export const GUIDE_TITLE = "AI Trading Prompts and Platform Guide";
 export const GUIDE_DESCRIPTION =
   "Copy-ready AI trading prompts to check brokers, prop firms, trades and gurus, plus a step-by-step verify.trading platform guide to get set up in a minute.";
@@ -63,6 +63,7 @@ export const PROMPT_GROUPS: PromptGroup[] = [
       "What trading conditions does [broker name] offer? Include spreads, leverage, fees.",
       "How long has [broker name] been in business?",
       "Is it safe to deposit money with [broker name]? Why or why not?",
+      "Is [prop firm name] legitimate or a scam?",
     ],
     tip: "Always check before the first deposit. After is too late.",
   },
@@ -96,6 +97,11 @@ export const PROMPT_GROUPS: PromptGroup[] = [
       "What are the risks to watch out for in today's session?",
       "Give me the momentum and volatility outlook for today.",
       "Brief me on Gold before London open today.",
+      "Is gold bullish or bearish today?",
+      "Bias for [Ethereum / Bitcoin / instrument] today.",
+      "What if core CPI comes in hot? What does it mean for gold?",
+      "How risky is today's US PPI for gold?",
+      "When is the next Fed event, and what is the market expecting?",
     ],
     tip: "Pro members get the full Intelligence brief automatically before every session.",
   },
@@ -127,6 +133,8 @@ export const PROMPT_GROUPS: PromptGroup[] = [
       "What is the real performance of [guru / signal name]? Show proof.",
       "Are there complaints or negative feedback about [guru / signal name]?",
       "Should I follow or pay [guru / signal name]? Yes or No and why.",
+      "How do I spot a fake trading guru?",
+      "Are paid trading signals ever worth it?",
     ],
     tip: "TTS checks regulatory status, broker referral income and track record on every query.",
   },
@@ -254,7 +262,7 @@ export function GuideArticle() {
           "Copy an AI trading prompt below, replace the [brackets] with your details, and send it in plain English.",
           "Pro adds the daily Intelligence brief, economic calendar, Journal, Mind coaching and the community.",
         ]}
-        tldrNote="Updated 29 October 2026"
+        tldrNote="Updated 14 December 2026"
         visual={<SlideFigure slide={SLIDES.cover} priority />}
         location="guide"
       />
@@ -316,7 +324,8 @@ export function GuideArticle() {
               <p className="mt-2 max-w-2xl text-[15px] leading-7 text-slate-400">
                 Checks educators, gurus and signal services: regulatory status, whether they earn broker referral income,
                 their track record, and whether published results look cherry-picked. Start from the{" "}
-                <Link href="/compare/traders" className="text-[var(--vt-blue)] hover:underline">trader and educator checks</Link>.
+                <Link href="/compare/traders" className="text-[var(--vt-blue)] hover:underline">trader and educator checks</Link>, or read{" "}
+                <Link href="/blog/how-to-spot-a-fake-trading-guru" className="text-[var(--vt-blue)] hover:underline">how to spot a fake trading guru</Link>.
               </p>
             </div>
           </div>
