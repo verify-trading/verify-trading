@@ -17,6 +17,12 @@ export type GlossaryTerm = {
   example?: string;
   related: string[];
   links: Array<{ href: string; label: string }>;
+  /** Hand-set <title>, emitted without the site suffix. Defaults to "What is {term}? Definition & Example". */
+  seoTitle?: string;
+  /** Hand-set meta description. Defaults to `short`. */
+  metaDescription?: string;
+  /** Hand-set H1. Defaults to "What is {term}?". */
+  h1?: string;
 };
 
 export const GLOSSARY_REVIEWED = "2026-09-29";
@@ -339,10 +345,15 @@ export const GLOSSARY: GlossaryTerm[] = [
     short: "A funded account is what a prop firm offers a trader who passes its evaluation, with profits shared between trader and firm under the firm's terms.",
     body: [
       "How a funded account works differs by firm, including whether trades run in a live or simulated environment. Read how the firm describes it, along with its payout terms and the rules that apply after you pass.",
+      "The funding rules usually carry over from the evaluation: a daily loss limit, a maximum drawdown and sometimes a consistency rule. Breaking one can close the account, even after a payout. Profits are shared under a profit split, commonly 70 to 90 percent to the trader, and paid on a schedule with a minimum amount and a set payment method, all of which differ between firms.",
     ],
     points: ["Follows a passed evaluation.", "Live or simulated depends on the firm.", "Payout terms vary."],
     related: ["profit-split", "evaluation-phase", "maximum-drawdown"],
-    links: [{ href: "/verify", label: "Verify a prop firm" }],
+    links: [{ href: "/verify", label: "Verify a prop firm" }, { href: "/blog/prop-firm-challenges", label: "How prop firm challenges work" }],
+    seoTitle: "What Is a Funded Account? Meaning, Rules & Payouts",
+    metaDescription:
+      "Learn what a funded account is in prop trading, how live and simulated accounts work, and how funding rules, profit splits and payouts differ.",
+    h1: "What Is a Funded Account?",
   },
   {
     slug: "profit-split",

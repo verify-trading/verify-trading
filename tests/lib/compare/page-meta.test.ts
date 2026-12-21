@@ -30,6 +30,10 @@ describe("entityTitle", () => {
     expect(`Seacrest Markets Prop Firm Status${SUFFIX}`.length).toBeLessThanOrEqual(60);
   });
 
+  it("uses the hand-set FTMO title", () => {
+    expect(`${entityTitle({ type: "propfirm", name: "FTMO", slug: "ftmo" })}${SUFFIX}`).toBe("Is FTMO Legit, Safe and Regulated? | verify.trading");
+  });
+
   it("every title that can fit in 60 chars with the suffix does", () => {
     for (const name of ["IG", "Pepperstone", "A Much Longer Brokerage Name Ltd"]) {
       const full = `${entityTitle({ type: "broker", name, slug: "x" })}${SUFFIX}`;

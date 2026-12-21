@@ -29,11 +29,13 @@ export function pageMetadata(input: {
   publishedTime?: string;
   /** Emit the full title as-is instead of through the layout template (homepage only). */
   absoluteTitle?: boolean;
+  /** Emit `title` exactly as given, with no " | verify.trading" suffix (hand-set SEO titles that would pass 60 chars with it). */
+  noSuffix?: boolean;
 }): Metadata {
   const { title, description, path, type = "website", publishedTime } = input;
-  const fullTitle = `${title} | ${getAppName()}`;
+  const fullTitle = input.noSuffix ? title : `${title} | ${getAppName()}`;
   return {
-    title: input.absoluteTitle ? { absolute: fullTitle } : title,
+    title: input.absoluteTitle || input.noSuffix ? { absolute: fullTitle } : title,
     description,
     alternates: { canonical: path },
     openGraph: {
