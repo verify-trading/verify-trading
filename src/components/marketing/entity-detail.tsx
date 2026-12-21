@@ -38,14 +38,20 @@ const fitDescription = (lead: string, tail: string[]): string => {
  * "Is X safe?" title would be identical on the two pages and flag as a duplicate.
  * Keyed by `type:slug` so no other record is affected.
  */
-const ENTITY_HEADING_OVERRIDES: Record<string, { title: string; h1: string }> = {
+const ENTITY_HEADING_OVERRIDES: Record<string, { title: string; h1?: string; description?: string }> = {
   "broker:seacrestmarkets": { title: "Seacrest Markets Broker Safety Check", h1: "Seacrest Markets: Broker Safety Check" },
   "propfirm:seacrestmarkets-propfirm": { title: "Seacrest Markets Prop Firm Status", h1: "Seacrest Markets: Prop Firm Status" },
+  "propfirm:ftmo": {
+    title: "Is FTMO Legit, Safe and Regulated?",
+    description: "Is FTMO legit and regulated? Explore its independent verification score, regulatory records, payout credibility and potential risks.",
+  },
 };
 
 export const entityHeadingOverride = (e: { type: string; slug: string }) => ENTITY_HEADING_OVERRIDES[`${e.type}:${e.slug}`];
 
 export function entityDescription(e: PublicEntity): string {
+  const override = entityHeadingOverride(e)?.description;
+  if (override) return override;
   if (e.type === "guru") {
     return fitDescription(`Independent trader and educator check for ${e.name}: verdict ${e.verdict}.`, [
       "See the record, its basis and last update.",
