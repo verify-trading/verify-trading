@@ -231,11 +231,27 @@ export function entityFaqs(e: PublicEntity): Array<{ q: string; a: string }> {
     a: `Our record gives ${e.name} a verdict of "${e.verdict}"${e.score !== null ? ` with a global score of ${e.score} out of 100` : ""}${e.bts?.reason ? ` (${e.bts.reason})` : ""}. Verdicts come from a fixed scoring method applied to every firm, never from payment, and are not a guarantee about the future.`,
   };
 
+  const research = e.bts?.research ?? null;
+  const legal = research?.legalEntity ?? null;
+  const country = research?.registeredCountry ?? null;
+  const status = research?.operatingStatus ?? null;
+
   if (e.type === "propfirm") {
+    const realQ = {
+      q: `Is ${e.name} a real company?`,
+      a: e.closed
+        ? `Our record marks ${e.name} as not active (inactive, redirected or merged).`
+        : status === "unknown"
+          ? `We have not confirmed whether ${e.name} is operating. Check the company behind the brand before you pay.`
+          : legal
+            ? `Our record links ${e.name} to the legal entity ${legal}${country ? `, registered in ${country}` : ""}, and records it as operating.`
+            : `Our record shows ${e.name} as operating, but we hold no confirmed legal company name for it. Check the company behind the brand before you pay.`,
+    };
     return [
       { q: `Is ${e.name} legit?`, a: e.closed ? `Our record marks ${e.name} as not active (inactive, redirected or merged), so no score is shown. Check the firm's own site and public sources before acting.` : `Our record rates ${e.name} "${e.verdict}"${e.score !== null ? ` (${e.score} / 100)` : ""}. A rating is not a guarantee: read the firm's rules and payout terms before you buy an evaluation.` },
-      verdictQ,
+      realQ,
       { q: `Is ${e.name} regulated?`, a: e.regulators.length ? `Our record lists these regulators for ${e.name}: ${list(e.regulators)}.` : `Our record lists no regulator for ${e.name}. Many prop firms sell evaluations on simulated accounts and are not regulated brokers, so the firm's own terms matter more.` },
+      verdictQ,
       ...(e.yearFounded ? [{ q: `When was ${e.name} founded?`, a: `Our record gives ${e.yearFounded} as the founding year of ${e.name}.` }] : []),
       updatedQ,
     ];
@@ -257,11 +273,20 @@ export function entityFaqs(e: PublicEntity): Array<{ q: string; a: string }> {
   }
 
   const where = e.regulatorDetails.map((r) => (r.country ? `${r.code} (${r.country})` : r.code));
+  const rating = e.score !== null ? `"${e.verdict}" with a score of ${e.score} out of 100` : `"${e.verdict}"`;
+  const legitQ = {
+    q: `Is ${e.name} legit?`,
+    a: e.closed
+      ? `Our record marks ${e.name} as not active (inactive, redirected or merged), so no score is shown.`
+      : e.verdict === "Under review"
+        ? `We are reviewing new evidence about ${e.name} before publishing a score. Check its licence on the regulator's register before you deposit.`
+        : `${e.name} is ${e.regulators.length ? `licensed by ${list(e.regulators)} (verified on the register)` : "not shown with a licence verified on any regulator register in our research"}. Our verdict is ${rating}.${e.fcaWarning ? ` The FCA has published a warning about ${e.name}.` : ""}`,
+  };
   return [
+    legitQ,
     { q: `Is ${e.name} regulated?`, a: e.regulators.length ? `Our record lists ${e.name} as regulated by ${list(where)}. Confirm each licence on the regulator's own register, because a listing here is a pointer and not proof.` : `Our record lists no regulator for ${e.name}. That does not prove it is unlicensed, but we cannot point to a licence to check.` },
     { q: `Is ${e.name} FCA regulated?`, a: e.fcaWarning ? `The FCA has published a warning about ${e.name} in our record. Do not deposit before you read the warning on the FCA's own site.` : e.fcaRegistered ? `Yes, our record shows ${e.name} on the FCA register${e.fcaReference ? ` with reference ${e.fcaReference}` : ""}. Check the current status on register.fca.org.uk.` : `Our record does not show ${e.name} on the FCA register. Check register.fca.org.uk directly if you need to be sure.` },
     { q: `Where is ${e.name} regulated?`, a: where.length ? `${e.name} is listed with ${list(where)}.` : `Our record has no regulator location for ${e.name}.` },
     { q: `Is ${e.name} safe?`, a: `${verdictQ.a} Safety also depends on the entity you open an account with, so check the licence on the register before you deposit.` },
-    updatedQ,
   ];
 }

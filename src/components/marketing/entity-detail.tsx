@@ -83,6 +83,20 @@ function lede(e: PublicEntity): string {
 
 const LIMITED_EVIDENCE = 50;
 
+function QuickAnswers({ items }: { items: Array<{ q: string; a: string }> }) {
+  if (!items.length) return null;
+  return (
+    <dl className="mt-4 max-w-2xl space-y-2 border-l-2 border-[var(--vt-coral)]/70 pl-4 text-[14px] leading-6">
+      {items.map((f) => (
+        <div key={f.q}>
+          <dt className="font-semibold text-white">{f.q}</dt>
+          <dd className="text-slate-300">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function SummaryStats({ items }: { items: Array<[string, string]> }) {
   return (
     <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/[0.06] bg-white/[0.06] sm:grid-cols-4">
@@ -105,6 +119,8 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
   const alternatives = pickAlternatives(e, all).slice(0, 4);
   const partners = vsPartners(e, all).slice(0, 3);
   const faqs = entityFaqs(e).slice(0, 5);
+  // The two questions people search most ("is X legit", "is X regulated"), answered at the top in the FAQ's own words.
+  const quickAnswers = faqs.filter((f) => f.q === `Is ${e.name} legit?` || f.q === `Is ${e.name} regulated?`);
   const refs = e.regulatorDetails;
   const primary = refs.map((r) => (r.slug ? getRegulator(r.slug) : null)).find((r) => r?.registerUrl) ?? null;
   const hubLinks = refs.flatMap((r) => (r.slug ? [getRegulator(r.slug)!] : [])).slice(0, 3);
@@ -200,6 +216,7 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
                   </div>
                 </div>
                 <p className="mt-4 max-w-2xl text-[15px] leading-7 text-slate-300">{lede(e)}</p>
+                <QuickAnswers items={quickAnswers} />
               </div>
               <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-white/[0.08] bg-black/25 px-5 py-4">
                 {bts && e.scoreBasis !== undefined ? (

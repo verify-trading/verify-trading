@@ -124,6 +124,16 @@ describe("entityFaqs", () => {
     expect(faqs.find((f) => f.q.includes("FCA"))?.a).toContain("999");
     expect(faqs.length).toBeGreaterThanOrEqual(4);
   });
+
+  it("leads with the questions people search: legit, then regulated", () => {
+    const b = entityFaqs(broker("x", { name: "X", bts: bts("VERIFIED", 90, "FCA:999") }));
+    expect(b.slice(0, 2).map((f) => f.q)).toEqual(["Is X legit?", "Is X regulated?"]);
+    expect(b.length).toBeLessThanOrEqual(5);
+    const p = entityFaqs(prop("y", { name: "Y", bts: bts("VERIFIED", 80, "") }));
+    expect(p.map((f) => f.q)).toEqual(expect.arrayContaining(["Is Y legit?", "Is Y a real company?", "Is Y regulated?"]));
+    // Never claims a legal entity the record does not hold.
+    expect(p.find((f) => f.q === "Is Y a real company?")?.a).not.toContain("legal entity ");
+  });
 });
 
 describe("guru register", () => {
