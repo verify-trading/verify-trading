@@ -14,6 +14,12 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Longest title that fits Google's ~60-char display limit with the " | verify.trading" suffix. */
+function regulatorTitle(code: string): string {
+  const tails = [`${code} Regulated Brokers: List and Verdicts`, `${code} Regulated Brokers: Full List`, `${code} Regulated Brokers`];
+  return tails.find((t) => t.length + " | verify.trading".length <= 60) ?? tails[tails.length - 1];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
   const reg = getRegulator(slug);
@@ -21,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hub = hubFor(listableEntities(await getPublicEntities("broker")), slug);
   const n = hub?.entities.length ?? 0;
   const meta = pageMetadata({
-    title: `${reg.code} Regulated Brokers: List, Protection and Verdicts`,
+    title: regulatorTitle(reg.code),
     description: `Check the ${n} brokers listed under ${reg.code}, what ${reg.name} protects and how to verify a broker's licence using official records.`.slice(0, 160),
     path: `/regulators/${slug}`,
   });

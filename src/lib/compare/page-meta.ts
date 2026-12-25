@@ -17,11 +17,16 @@ const TITLE_LIMIT = 60;
 export function entityTitle(entity: { type: string; name: string; slug: string }): string {
   const override = entityHeadingOverride(entity);
   if (override) return override.title;
-  const [long, short] =
+  // Tails match what people search for each record type ("X review", "is X legit", "is X safe / regulated").
+  // Longest tail that fits wins; the last one is used even when the name alone pushes past the limit.
+  const n = entity.name;
+  const tails =
     entity.type === "guru"
-      ? [`Is ${entity.name} legit? Trader and educator record`, `Is ${entity.name} legit? Trader record`]
-      : [`Is ${entity.name} safe? Regulation and verdict`, `Is ${entity.name} safe? Verdict`];
-  return `${long} | ${getAppName()}`.length <= TITLE_LIMIT ? long : short;
+      ? [`${n} Review: Is This Trader Legit?`, `${n} Review: Trader Record`, `${n} Review`]
+      : entity.type === "propfirm"
+        ? [`${n} Review: Is It Legit and Safe?`, `${n} Review: Legit or Not?`, `${n} Review`]
+        : [`${n} Review: Is It Safe and Regulated?`, `${n} Review: Is It Safe?`, `${n} Review`];
+  return tails.find((t) => `${t} | ${getAppName()}`.length <= TITLE_LIMIT) ?? tails[tails.length - 1];
 }
 
 /** Metadata for an entity page. Thin records stay reachable and canonical but are kept out of the index. */

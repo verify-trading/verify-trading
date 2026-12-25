@@ -10,17 +10,20 @@ const broker = (over: Partial<PublicEntity>): PublicEntity =>
   ({ type: "broker", slug: "x", name: "X", verdict: "Verified", score: 88, regulators: [], updatedAt: null, bts: null, ...over }) as PublicEntity;
 
 describe("entityTitle", () => {
-  it("uses the descriptive tail while the full title fits in 60 chars", () => {
-    expect(entityTitle({ type: "broker", name: "Pepperstone", slug: "pepperstone" })).toBe("Is Pepperstone safe? Regulation and verdict");
-    expect(entityTitle({ type: "guru", name: "Bob", slug: "bob" })).toBe("Is Bob legit? Trader and educator record");
+  it("uses the longest intent-matched tail that fits in 60 chars", () => {
+    expect(entityTitle({ type: "broker", name: "IG", slug: "ig" })).toBe("IG Review: Is It Safe and Regulated?");
+    expect(entityTitle({ type: "propfirm", name: "Funded Squad", slug: "fundedsquad" })).toBe("Funded Squad Review: Is It Legit and Safe?");
+    expect(entityTitle({ type: "guru", name: "Bob", slug: "bob" })).toBe("Bob Review: Is This Trader Legit?");
+    expect(entityTitle({ type: "broker", name: "Pepperstone", slug: "pepperstone" })).toBe("Pepperstone Review: Is It Safe?");
   });
 
   it("keeps the name and shortens only the tail for long names", () => {
     const name = "Blackwell Global Investments (UK) Limited";
-    const title = entityTitle({ type: "broker", name, slug: "x" });
-    expect(title).toBe(`Is ${name} safe? Verdict`);
-    expect(title).toContain(name); // the name is what keeps each page's title unique
-    expect(entityTitle({ type: "guru", name, slug: "x" })).toBe(`Is ${name} legit? Trader record`);
+    for (const type of ["broker", "propfirm", "guru"]) {
+      const title = entityTitle({ type, name, slug: "x" });
+      expect(title).toBe(`${name} Review`);
+      expect(title).toContain(name); // the name is what keeps each page's title unique
+    }
   });
 
   it("gives cross-register name collisions their hand-set unique titles", () => {
@@ -38,7 +41,7 @@ describe("entityTitle", () => {
     for (const name of ["IG", "Pepperstone", "A Much Longer Brokerage Name Ltd"]) {
       const full = `${entityTitle({ type: "broker", name, slug: "x" })}${SUFFIX}`;
       // Short names must fit; long names may exceed only because the name itself is long.
-      if (`Is ${name} safe? Verdict${SUFFIX}`.length <= 60) expect(full.length).toBeLessThanOrEqual(60);
+      if (`${name} Review${SUFFIX}`.length <= 60) expect(full.length).toBeLessThanOrEqual(60);
     }
   });
 });

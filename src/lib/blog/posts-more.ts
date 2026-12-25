@@ -827,7 +827,7 @@ export const MORE_POSTS: BlogPost[] = [
   {
     slug: "slippage-in-trading",
     title: "Slippage in trading: how to measure and reduce it",
-    seoTitle: "Slippage in Trading: Measure and Reduce It",
+    seoTitle: "What Is Slippage in Trading? A Simple Guide",
     description:
       "What slippage is, why your fills differ from the price you saw, when it is worst, and a simple way to measure your own slippage and cut it down.",
     date: "2026-12-21",
