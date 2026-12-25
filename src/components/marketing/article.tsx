@@ -6,18 +6,24 @@ import type { Block } from "@/lib/blog/posts";
 const slugify = (text: string) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/** Renders inline `[label](/href)` as internal Links; everything else stays plain text. */
+/** Renders inline `[label](/href)` as internal Links and `[label](https://…)` as external source links; everything else stays plain text. */
 export function renderInline(text: string): ReactNode {
   const parts: ReactNode[] = [];
-  const re = /\[([^\]]+)\]\((\/[^\s)]+)\)/g;
+  const re = /\[([^\]]+)\]\((\/[^\s)]+|https:\/\/[^\s)]+)\)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     parts.push(
-      <Link key={`${m.index}-${m[2]}`} href={m[2]} className="text-[var(--vt-blue)] hover:underline">
-        {m[1]}
-      </Link>,
+      m[2].startsWith("/") ? (
+        <Link key={`${m.index}-${m[2]}`} href={m[2]} className="text-[var(--vt-blue)] hover:underline">
+          {m[1]}
+        </Link>
+      ) : (
+        <a key={`${m.index}-${m[2]}`} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-[var(--vt-blue)] hover:underline">
+          {m[1]}
+        </a>
+      ),
     );
     last = m.index + m[0].length;
   }
