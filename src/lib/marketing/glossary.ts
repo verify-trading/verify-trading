@@ -54,6 +54,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Standard 100,000 units, mini 10,000, micro 1,000.", "Lot size scales pip value in direct proportion.", "Work out lot size from the stop, not the other way round."],
     related: ["pip", "position-sizing", "leverage"],
     links: [{ href: "/tools/position-size-calculator", label: "Position size calculator" }],
+    seoTitle: "Lot Size in Forex: Standard, Mini and Micro Lots",
+    metaDescription:
+      "What a lot is in forex: standard (100,000), mini (10,000) and micro (1,000) lots, how lot size sets pip value, and how to size from your stop.",
   },
   {
     slug: "spread",
@@ -68,6 +71,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     example: "If EUR/USD is quoted 1.0850 / 1.0851, the spread is 1 pip.",
     related: ["slippage", "pip", "red-folder-news"],
     links: [{ href: "/economic-calendar", label: "Economic calendar" }],
+    seoTitle: "What Is Spread in Trading? Bid, Ask and Example",
+    metaDescription:
+      "The spread is the gap between the bid and ask price. See why it is a cost on every trade, why it widens around news, and a worked EUR/USD example.",
   },
   {
     slug: "slippage",
@@ -134,6 +140,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Place it where the idea is invalid, not where the loss feels affordable.", "Size the position from the stop distance.", "Not a guaranteed price."],
     related: ["take-profit", "slippage", "position-sizing"],
     links: [{ href: "/tools/position-size-calculator", label: "Position size calculator" }, { href: "/tools/risk-reward-calculator", label: "Risk to reward calculator" }],
+    seoTitle: "Stop-Loss Meaning: How to Set a Stop in Trading",
+    metaDescription:
+      "What a stop-loss is, where to place it based on market structure, how to size a position from the stop distance, and why a stop is not guaranteed.",
   },
   {
     slug: "take-profit",
@@ -200,6 +209,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     example: "Win rate 40%, average win 300, average loss 100: (0.4 x 300) - (0.6 x 100) = 60 per trade before costs.",
     related: ["win-rate", "risk-reward-ratio", "trading-journal"],
     links: [{ href: "/blog/risk-reward-and-win-rate-what-the-maths-says", label: "Risk to reward and win rate" }],
+    seoTitle: "What Is Expectancy in Trading? Formula and Example",
+    metaDescription:
+      "Trading expectancy explained: the formula, win rate times average win minus loss rate times average loss, a worked example, and why costs count.",
   },
   {
     slug: "break-even",
@@ -226,6 +238,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     example: "Peak 10,000, later low 8,500: a 15% drawdown, which needs about a 17.6% gain to recover.",
     related: ["maximum-drawdown", "daily-loss-limit", "trailing-drawdown"],
     links: [{ href: "/prop-firm-traders", label: "For prop firm traders" }, { href: "/blog/prop-firm-challenge-rules-that-catch-traders-out", label: "Prop firm rules that catch traders out" }],
+    seoTitle: "Drawdown Meaning in Trading, With Example",
+    metaDescription:
+      "Drawdown meaning in trading: the fall from a peak to a later low, a worked example, why recovery needs a bigger gain, and how prop firms cap it.",
   },
   {
     slug: "balance-vs-equity",
@@ -275,6 +290,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Follows the highest point reached.", "Can trail floating equity.", "Read whether and when it stops trailing."],
     related: ["maximum-drawdown", "drawdown", "balance-vs-equity"],
     links: [{ href: "/blog/prop-firm-challenge-rules-that-catch-traders-out", label: "Prop firm rules that catch traders out" }],
+    seoTitle: "Trailing Drawdown Explained: How Prop Firms Use It",
+    metaDescription:
+      "How a trailing drawdown works in prop firm challenges: why the limit follows your peak, how equity-based trails catch traders, and what to check.",
   },
   {
     slug: "profit-target",
@@ -299,6 +317,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Stops a pass from one lucky day.", "What counts as a day is defined by the firm."],
     related: ["profit-target", "evaluation-phase", "consistency-rule"],
     links: [{ href: "/journal", label: "Journal with challenge mode" }],
+    seoTitle: "Minimum Trading Days Rule in Prop Firms Explained",
+    metaDescription:
+      "What the minimum trading days rule means in prop firm challenges, why firms use it to stop one-day passes, and how each firm defines a trading day.",
   },
   {
     slug: "consistency-rule",
@@ -429,6 +450,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Search by firm reference number.", "Check permissions, not just status.", "Also check the FCA warning list."],
     related: ["fscs", "clone-firm", "regulated-broker"],
     links: [{ href: "/regulators/fca", label: "FCA-regulated brokers" }, { href: "/blog/how-to-check-if-a-broker-is-fca-regulated", label: "How to check a broker is FCA regulated" }, { href: "/verify", label: "Verify a broker" }],
+    seoTitle: "FCA Register: How to Check a Firm Is Authorised",
+    metaDescription:
+      "What the FCA Register is and how to use it: search by firm reference number, check status and permissions, and check the FCA warning list too.",
   },
   {
     slug: "regulated-broker",
@@ -513,6 +537,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["High-impact scheduled events.", "Spreads widen and price can gap.", "Some firms restrict trading around them."],
     related: ["non-farm-payrolls", "cpi", "news-trading-rule"],
     links: [{ href: "/economic-calendar", label: "Economic calendar" }, { href: "/blog/how-to-trade-around-economic-news", label: "Trading around economic news" }],
+    seoTitle: "Red Folder News: High-Impact Events Explained",
+    metaDescription:
+      "What red-folder news means, which high-impact events count, why spreads widen and price gaps around them, and how prop firms restrict them.",
   },
   {
     slug: "non-farm-payrolls",
@@ -621,6 +648,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Doubling size after a loss.", "Exponential risk during a losing run.", "Often banned by prop firms."],
     related: ["position-sizing", "drawdown", "margin-call"],
     links: [{ href: "/blog/position-sizing-how-much-to-risk-per-trade", label: "Position sizing guide" }],
+    seoTitle: "Martingale Strategy in Trading: Meaning and Risks",
+    metaDescription:
+      "What the martingale strategy means in trading, why doubling size after each loss risks a very large drawdown, and why many prop firms ban it.",
   },
   {
     slug: "volatility",
@@ -633,6 +663,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     points: ["Size and speed of price moves.", "Rises around news and session opens.", "Wider stops need smaller size."],
     related: ["red-folder-news", "spread", "position-sizing"],
     links: [{ href: "/intelligence", label: "Daily market brief" }],
+    seoTitle: "Volatility in Trading: Meaning and Why It Matters",
+    metaDescription:
+      "What volatility means in trading, when it rises (news, session opens), and why wider stops in volatile markets call for smaller position sizes.",
   },
 ];
 
