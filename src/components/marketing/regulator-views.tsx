@@ -60,7 +60,8 @@ export function RegulatorsIndex({ hubs, total }: { hubs: HubStats[]; total: numb
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--vt-coral)]/90">Regulators</p>
         <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-white sm:text-4xl">Broker regulators, and what a licence means</h1>
         <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-400">
-          {shown.length} regulators appear in our register across {total.toLocaleString("en-GB")} brokers. For each: who they are, what protection a client gets, how to check the register, and every broker with an active licence from them in our latest research.
+          {shown.length} regulators appear in our register across {total.toLocaleString("en-GB")} brokers. For each: who they are, what protection a client gets, how to check the register, and every broker with an active licence from them in our latest research. Checking a UK broker? Follow our step-by-step guide on{" "}
+          <Link href="/blog/how-to-check-if-a-broker-is-fca-regulated" className="text-[var(--vt-blue)] hover:underline">how to check whether a broker is FCA regulated</Link>.
         </p>
 
         <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
