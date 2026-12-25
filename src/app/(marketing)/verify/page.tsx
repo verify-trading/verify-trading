@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GraduationCap, Landmark, Scale } from "lucide-react";
 
 import { VerifyCardMock } from "@/components/marketing/mocks";
@@ -76,6 +77,13 @@ export default function VerifyPage() {
         "Free position size, risk/reward, pip and margin calculators",
       ]}
       planNote="A verdict is never paywalled. Pro adds tools around the decision, not different verdicts."
+      beforeFaq={
+        <>
+          Want to check a UK licence yourself? Our guide shows{" "}
+          <Link href="/blog/how-to-check-if-a-broker-is-fca-regulated" className="text-[var(--vt-blue)] hover:underline">how to check whether a broker is FCA regulated</Link>{" "}
+          on the official register, step by step.
+        </>
+      }
       faqs={[...PAGE_FAQS.verify]}
       ctaTitle="Run your first check"
       ctaBody="It takes a few seconds, it is free, and it stays free."
