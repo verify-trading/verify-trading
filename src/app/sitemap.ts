@@ -63,6 +63,7 @@ const OTHER_PATHS: Array<[path: string, priority: number, changeFrequency: "week
   ["/contact", 0.4, "yearly"],
   ["/privacy", 0.3, "yearly"],
   ["/terms", 0.3, "yearly"],
+  ["/affiliate-terms", 0.3, "yearly"],
   ["/cookies", 0.3, "yearly"],
   ["/risk-disclosure", 0.3, "yearly"],
 ];

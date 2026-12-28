@@ -27,6 +27,16 @@ import {
 
 /* ─── Calculator registry ────────────────────────────────────── */
 
+/** The app shell has no site footer, so the trust pages are linked here. */
+const TRUST_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/risk-disclosure", label: "Risk disclosure" },
+] as const;
+
 const CALCULATORS = [
   { id: "lot-size", label: "Lot Size", icon: Scale, guide: "/tools/position-size-calculator" },
   { id: "risk-reward", label: "Risk / Reward", icon: Shield, guide: "/tools/risk-reward-calculator" },
@@ -546,6 +556,14 @@ export function ToolsPage() {
             })}
           </ul>
         </section>
+
+        <nav aria-label="Company" className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-[color:var(--vt-border)] px-1 pt-5 text-xs text-[var(--vt-muted)]">
+          {TRUST_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="hover:text-white">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </main>
     </div>
   );

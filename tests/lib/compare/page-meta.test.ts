@@ -70,3 +70,20 @@ describe("entityDescription", () => {
     expect(entityDescription(broker({ type: "propfirm", name: "FTMO" }))).toContain("prop firm check for FTMO");
   });
 });
+
+describe("google check fixes", () => {
+  it("indexes CySEC and FSCA hubs alongside major regulators, not other regional ones", async () => {
+    const { isIndexedRegulator } = await import("@/lib/compare/regulators");
+    expect(isIndexedRegulator({ slug: "cysec", standing: "regional" })).toBe(true);
+    expect(isIndexedRegulator({ slug: "fsca", standing: "regional" })).toBe(true);
+    expect(isIndexedRegulator({ slug: "fca", standing: "major" })).toBe(true);
+    expect(isIndexedRegulator({ slug: "vfsc", standing: "offshore" })).toBe(false);
+  });
+
+  it("labels source links by host and path instead of the bare URL", async () => {
+    const { sourceLabel } = await import("@/components/marketing/entity-detail");
+    expect(sourceLabel("https://www.fca.org.uk/news/warnings/x/")).toBe("fca.org.uk/news/warnings/x");
+    expect(sourceLabel("https://4t.co.uk/")).toBe("4t.co.uk");
+    expect(sourceLabel("not a url")).toBe("not a url");
+  });
+});

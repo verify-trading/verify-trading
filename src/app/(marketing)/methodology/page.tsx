@@ -123,7 +123,7 @@ export default function MethodologyPage() {
         eyebrow="Methodology"
         title={
           <>
-            How every verdict <span className="block text-[var(--vt-coral)]">is reached.</span>
+            How we verify brokers <span className="block text-[var(--vt-coral)]">and prop firms.</span>
           </>
         }
         lede="This page documents how we assess brokers, prop firms and trading educators: what we measure, where our data comes from, the limits of what we can know, and how a record can be challenged."

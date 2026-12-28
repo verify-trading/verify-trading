@@ -32,7 +32,7 @@ export default function ResourcesPage() {
       <Breadcrumbs crumbs={[{ name: "Learning hub", path }]} />
       <PageHero
         eyebrow="Learning hub"
-        title="Learn the risk before you take it"
+        title="Learn trading risk before you take it"
         lede="Independent, plain-English education for retail traders: how to check a broker, how prop firm rules work, how to size a trade and how to keep your head. Free, and never paid for by the firms we write about."
         primary={{ label: "Read the guides", href: "/blog" }}
         secondary={{ label: "Open the glossary", href: "/glossary" }}
