@@ -17,7 +17,7 @@ export default function CareersPage() {
       <Breadcrumbs crumbs={[{ name: "Careers", path }]} />
       <PageHero
         eyebrow="Careers"
-        title="No open roles right now"
+        title="Careers: no open roles right now"
         lede="We're always keen to hear from traders and engineers who care about independent verification and plain-English tools for retail traders. Get in touch and tell us what you would work on."
         primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "About us", href: "/about" }}

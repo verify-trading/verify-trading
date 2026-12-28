@@ -81,7 +81,7 @@ export default function AffiliateTermsPage() {
           Affiliate Partner Programme
         </p>
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          One step before you start earning.
+          Affiliate programme terms: one step before you start earning.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-400">
           Please review the Affiliate Partner Programme Terms below and confirm

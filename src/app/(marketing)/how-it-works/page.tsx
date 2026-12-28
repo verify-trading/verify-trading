@@ -32,9 +32,9 @@ export default function HowItWorksPage() {
         eyebrow="How it works"
         title={
           <>
-            Smarter Decisions.
+            Verify before you trade.
             <br />
-            <span className="text-[var(--vt-coral)]">Better Trades.</span>
+            <span className="text-[var(--vt-coral)]">Smarter decisions, better trades.</span>
           </>
         }
         lede="Six tools in one app: check who you're trading with, read the market before you act, then review how you traded."

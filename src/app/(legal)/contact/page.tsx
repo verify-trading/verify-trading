@@ -77,6 +77,25 @@ const details: ContactDetail[] = [
   },
 ] as const;
 
+const enquiries = [
+  {
+    title: "Record corrections",
+    body: "If a broker, prop firm or trader record is out of date or wrong, email us with the record's URL and a link to the official source, such as a regulator register entry.",
+  },
+  {
+    title: "Firms named on verify.trading",
+    body: "Firms can send licence numbers, legal entity details or regulator decisions for review. Verdicts follow the published method, and nothing commercial changes a score.",
+  },
+  {
+    title: "Account and subscription support",
+    body: "Questions about signing in, Pro billing or the Ask, Journal and Mind tools.",
+  },
+  {
+    title: "Partnerships and press",
+    body: "Affiliate, media and data partnership enquiries.",
+  },
+] as const;
+
 export default function ContactPage() {
   return (
     <main className="flex-1">
@@ -121,6 +140,29 @@ export default function ContactPage() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="mt-10 max-w-2xl">
+            <h2 className="text-xl font-black tracking-tight text-white">
+              What you can contact us about
+            </h2>
+            <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300 sm:text-base">
+              {enquiries.map((item) => (
+                <li key={item.title}>
+                  <span className="font-bold text-white">{item.title}.</span>{" "}
+                  {item.body}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm leading-6 text-slate-400">
+              We never ask for passwords, card details or trading account
+              logins, and we do not give trading signals or financial advice. See how
+              verdicts are reached on the{" "}
+              <Link href="/methodology" className="text-[var(--vt-blue)] hover:underline">
+                methodology page
+              </Link>
+              .
+            </p>
           </div>
         </div>
 

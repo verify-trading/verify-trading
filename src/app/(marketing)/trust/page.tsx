@@ -19,7 +19,7 @@ export default function TrustPage() {
       <Breadcrumbs crumbs={[{ name: "Trust and independence", path }]} />
       <PageHero
         eyebrow="Trust and independence"
-        title={<>Why you can check our <span className="text-[var(--vt-coral)]">working.</span></>}
+        title={<>Trust and independence: <span className="text-[var(--vt-coral)]">check our working.</span></>}
         lede="We rate brokers, prop firms and educators, so the way we work has to be open to inspection. This page sets out our independence policy, how a verdict is made, where AI is used and how to challenge us."
         primary={{ label: "Read the methodology", href: "/methodology" }}
         secondary={{ label: "Request a correction", href: "/contact" }}

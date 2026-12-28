@@ -24,6 +24,13 @@ export const STANDING_NOTE: Record<Standing, string> = {
   registration: "An anti-money-laundering registration. It shows the firm is on a list, not that it is licensed to deal in leveraged products.",
 };
 
+/** Regional regulators whose hub pages still get their own indexed page, because people search for them by name. */
+const INDEXED_REGIONAL = new Set(["cysec", "fsca"]);
+
+/** Whether a regulator's hub page is indexed (and listed in the sitemap), given at least three listed brokers. */
+export const isIndexedRegulator = (r: { slug: string; standing: Standing }): boolean =>
+  r.standing === "major" || INDEXED_REGIONAL.has(r.slug);
+
 export type Regulator = {
   slug: string;
   /** Regulator codes used by the BTS scoring engine (bts_scores.details.active_verified_licences). */

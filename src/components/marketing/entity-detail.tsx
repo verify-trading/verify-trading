@@ -47,6 +47,20 @@ const ENTITY_HEADING_OVERRIDES: Record<string, { title: string; h1?: string; des
   },
 };
 
+
+/** Short readable label for a source link ("fca.org.uk/news/…"), so a list of sources doesn't read as a run of bare URLs. */
+export function sourceLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    const path = decodeURIComponent(u.pathname).replace(/\/+$/, "");
+    const label = path ? `${host}${path}` : host;
+    return label.length > 70 ? `${label.slice(0, 69)}…` : label;
+  } catch {
+    return url;
+  }
+}
+
 export const entityHeadingOverride = (e: { type: string; slug: string }) => ENTITY_HEADING_OVERRIDES[`${e.type}:${e.slug}`];
 
 export function entityDescription(e: PublicEntity): string {
@@ -299,7 +313,7 @@ export function EntityDetail({ entity: e, all, official = null, countryScores = 
                     <p className="mt-2 text-xs leading-relaxed text-slate-400">Research dated {formatRecordDate(bts.research.researchDate)}. These are the original source links; listing them does not claim a fresh check.</p>
                     <ul className="mt-3 space-y-2">
                       {bts.research.sources.map((source) => (
-                        <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-[var(--vt-blue)] underline underline-offset-2">{source.url}</a></li>
+                        <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-[var(--vt-blue)] underline underline-offset-2">{sourceLabel(source.url)}</a></li>
                       ))}
                     </ul>
                   </details>
@@ -444,7 +458,7 @@ function OfficialWhy({ official }: { official: L2Result }) {
           <summary className="cursor-pointer font-semibold text-white">Sources ({official.sources.length})</summary>
           <ul className="mt-3 space-y-2">
             {official.sources.map((s) => (
-              <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-[var(--vt-blue)] underline underline-offset-2">{s.title || s.url}</a></li>
+              <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-[var(--vt-blue)] underline underline-offset-2">{s.title || sourceLabel(s.url)}</a></li>
             ))}
           </ul>
         </details>

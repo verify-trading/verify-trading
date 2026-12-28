@@ -26,7 +26,7 @@ export default async function IntelligencePage() {
       description={description}
       tier="Pro"
       eyebrow="Intelligence"
-      title={<>Know the tone of the session <span className="text-[var(--vt-coral)]">before it opens.</span></>}
+      title={<>Daily market brief: know the session tone <span className="text-[var(--vt-coral)]">before it opens.</span></>}
       lede="A short daily brief on gold, oil, the dollar and major FX pairs: a bias, a level and a one-line verdict for each, and the tone to expect. It is market context, not trade advice."
       tldr={[
         "A short daily brief on gold, oil, the dollar index, USD/JPY, EUR/USD and GBP/USD.",

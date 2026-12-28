@@ -26,7 +26,7 @@ export default async function EconomicCalendarPage() {
       description={description}
       tier="Pro"
       eyebrow="Economic calendar"
-      title={<>See the news that can hit your trades <span className="text-[var(--vt-coral)]">before it lands.</span></>}
+      title={<>Economic calendar: see the news that moves your trades <span className="text-[var(--vt-coral)]">before it lands.</span></>}
       lede="Seven days of scheduled events for the US, Germany, UK, Canada, Japan, Australia, New Zealand and China, with impact levels, forecasts and filters. Many prop firm rules restrict trading around high-impact news, and this is where you see it coming."
       tldr={[
         "Seven days of scheduled events for the US, Germany, UK, Canada, Japan, Australia, New Zealand and China.",

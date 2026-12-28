@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isUniqueCode, RegulatorHub } from "@/components/marketing/regulator-views";
 import { getPublicEntities } from "@/lib/compare/entities";
 import { hubFor, listableEntities, regulatorHubs } from "@/lib/compare/insights";
-import { getRegulator } from "@/lib/compare/regulators";
+import { getRegulator, isIndexedRegulator } from "@/lib/compare/regulators";
 import { pageMetadata } from "@/lib/marketing/seo";
 
 export const revalidate = 86400;
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `Check the ${n} brokers listed under ${reg.code}, what ${reg.name} protects and how to verify a broker's licence using official records.`.slice(0, 160),
     path: `/regulators/${slug}`,
   });
-  const worthy = hub && reg.standing === "major" && hub.entities.length >= 3;
+  const worthy = hub && isIndexedRegulator(reg) && hub.entities.length >= 3;
   return worthy ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
