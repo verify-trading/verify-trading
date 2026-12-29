@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { formatRecordDate, ScoreBar, VerdictBadge } from "@/components/marketing/entity-ui";
+import { CountryMenu } from "@/components/ui/country-menu";
 import type { OfficialScore } from "@/lib/compare/bts-l2";
 import type { Verdict } from "@/lib/compare/entities";
 import {
@@ -12,7 +13,7 @@ import {
   type BtsVerdict,
   type CountryFitRow,
 } from "@/lib/compare/bts";
-import { COUNTRY_OPTIONS, saveVisitorCountry, useVisitorCountry } from "@/lib/compare/visitor-country";
+import { saveVisitorCountry, useVisitorCountry } from "@/lib/compare/visitor-country";
 
 /**
  * "Showing results for 🇬🇧 United Kingdom · Change". The choice is saved in a cookie and wins over the IP guess.
@@ -26,23 +27,17 @@ export function CountryPicker({ country, refresh = false }: { country: string; r
         Showing results for <span aria-hidden>{countryFlag(country)}</span> <span className="font-medium text-slate-200">{countryName(country)}</span>
       </span>
       <span aria-hidden>·</span>
-      <span className="relative inline-flex">
-        <span aria-hidden className="font-medium text-[var(--vt-blue)] underline-offset-2 hover:underline">Change</span>
-        <select
-          aria-label="Change country"
-          value={country}
-          onChange={(ev) => {
-            saveVisitorCountry(ev.target.value);
-            if (refresh) router.refresh();
-          }}
-          className="absolute inset-0 cursor-pointer opacity-0"
-        >
-          <option value="XX">Global (country unknown)</option>
-          {COUNTRY_OPTIONS.map((c) => (
-            <option key={c} value={c}>{countryName(c)}</option>
-          ))}
-        </select>
-      </span>
+      <CountryMenu
+        country={country}
+        onChange={(code) => {
+          saveVisitorCountry(code);
+          if (refresh) router.refresh();
+        }}
+      >
+        <button type="button" aria-label="Change country" className="cursor-pointer rounded font-medium text-[var(--vt-blue)] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[var(--vt-blue)]/60">
+          Change
+        </button>
+      </CountryMenu>
     </p>
   );
 }

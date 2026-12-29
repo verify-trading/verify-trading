@@ -85,6 +85,17 @@ describe("AskStarterRow", () => {
     expect(scroller.scrollLeft).toBeGreaterThan(held);
   });
 
+  it("changes country from the menu and saves the choice", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    setup();
+    fireEvent.keyDown(screen.getByRole("button", { name: "Country for these questions: United Kingdom" }), { key: "Enter" });
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(67);
+    expect(screen.getByRole("menuitemradio", { name: "United Kingdom" })).toBeChecked();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Australia" }));
+    expect(document.cookie).toContain("vt_country=AU");
+    document.cookie = "vt_country=; max-age=0; path=/";
+  });
+
   it("gives the plain question on tap, and refuses one that has expired", () => {
     const { onSelect, onExpired } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Which gold levels matter this week?" }));

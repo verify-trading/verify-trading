@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { FALLBACK_STARTERS, pickStarters, STARTER_VISIT_GAP_MS, type Starter } from "@/lib/ask/starters";
 
@@ -47,6 +47,8 @@ export function useAskStarters({ country, userId, enabled }: { country: string |
     enabled: enabled && country !== null,
     // Offline still has to resolve, to the general questions.
     networkMode: "always",
+    // Changing country keeps the row in place while the new questions load.
+    placeholderData: keepPreviousData,
     refetchInterval: REFRESH_MS,
     refetchOnWindowFocus: true,
     staleTime: REFRESH_MS / 2,

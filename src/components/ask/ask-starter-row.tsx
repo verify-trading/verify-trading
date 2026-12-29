@@ -3,9 +3,10 @@
 import { ChevronDown, Globe, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { CountryMenu } from "@/components/ui/country-menu";
 import { isStarterValid, starterPlainText, type Starter } from "@/lib/ask/starters";
 import { countryName } from "@/lib/compare/bts";
-import { COUNTRY_OPTIONS, saveVisitorCountry } from "@/lib/compare/visitor-country";
+import { saveVisitorCountry } from "@/lib/compare/visitor-country";
 
 const SPEED_PX_PER_S = 24;
 const FIRST_HOLD_MS = 1_500;
@@ -87,24 +88,17 @@ export function AskStarterRow({
     <section aria-label="Suggested questions" className="w-full pb-2 sm:px-6 sm:pb-1">
       <div className="mx-auto w-full max-w-4xl">
       <div className="flex items-center justify-between px-4 pb-2 text-xs text-white/60 sm:px-1">
-        <span className="relative inline-flex min-h-8 items-center gap-1.5 rounded-md focus-within:ring-1 focus-within:ring-white/40">
-          <Globe className="size-3.5" aria-hidden />
-          <span aria-hidden>{countryName(country)}</span>
-          <ChevronDown className="size-3.5" aria-hidden />
-          <select
-            aria-label="Country for these questions"
-            value={country}
-            onChange={(event) => saveVisitorCountry(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0"
+        <CountryMenu country={country} onChange={saveVisitorCountry} side="top">
+          <button
+            type="button"
+            aria-label={`Country for these questions: ${countryName(country)}`}
+            className="group relative inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md outline-none transition after:absolute after:-inset-x-2 after:-inset-y-1.5 hover:text-white focus-visible:ring-1 focus-visible:ring-white/40"
           >
-            <option value="XX">Global</option>
-            {COUNTRY_OPTIONS.map((code) => (
-              <option key={code} value={code}>
-                {countryName(code)}
-              </option>
-            ))}
-          </select>
-        </span>
+            <Globe className="size-3.5" aria-hidden />
+            {countryName(country)}
+            <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+          </button>
+        </CountryMenu>
         <button
           type="button"
           onClick={() => setPaused((value) => !value)}
