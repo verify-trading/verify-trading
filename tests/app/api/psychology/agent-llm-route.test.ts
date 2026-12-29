@@ -164,6 +164,28 @@ describe("agent-llm custom LLM endpoint", () => {
     expect(last?.content).not.toContain("Do NOT greet");
   });
 
+  it("starts the model's history with a user turn when the call opens on our greeting", async () => {
+    modelStream(["Tell me more."]);
+
+    await agentLlm(
+      new Request("http://localhost/api/psychology/agent-llm/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-vt-agent-secret": SECRET },
+        body: JSON.stringify({
+          messages: [
+            { role: "assistant", content: "Hey, how did today go?" },
+            { role: "user", content: "I chased a loss." },
+          ],
+          elevenlabs_extra_body: { vt_ctx: ctxToken(nextSessionId()) },
+        }),
+      }),
+    );
+
+    const { messages } = vi.mocked(streamText).mock.calls[0][0] as { messages: Array<{ role: string; content: string }> };
+    expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(messages.at(-1)?.content).toBe("I chased a loss.");
+  });
+
   // The timeout fires again every turn_timeout seconds for as long as the trader stays quiet,
   // so a nudge per silent turn is a loop: the companion talks at an empty room until the
   // platform's silence_end_call_timeout hangs up. One steady line, then nothing.

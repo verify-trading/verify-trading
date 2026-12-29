@@ -39,7 +39,7 @@ export async function classifyIntent(message: string, pending: boolean, profileS
   try {
     const result = await Promise.race([
       generateText({
-        model: getAskModel(getAskRouterModelId()),
+        model: getAskModel(getAskRouterModelId(), { reasoningEffort: "low" }),
         system: ROUTER_PROMPT,
         prompt: JSON.stringify({ message, pending, profileSummary }),
         abortSignal: controller.signal,

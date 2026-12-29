@@ -220,12 +220,12 @@ country_fit is for the user's country: CONFIRMED_LOCALLY (local licence on the r
 }
 
 /**
- * One Responses-API call: the model searches, then returns the structured draft. If it wraps its JSON
+ * One call: the model searches, then returns the structured draft. If it wraps its JSON
  * in prose, a tool-free second pass structures that text instead of failing the check.
  *
- * GPT only. Claude through the gateway cannot do this: its web search returns empty page content
- * and the next turn says it has no search (measured 3 Nov 2026). Scoring without live evidence is
- * what Layer 2 exists to prevent, so when GPT fails the caller shows the Layer 1 database assessment.
+ * Needs a provider with working web search. The old gateway's Claude route returned empty pages
+ * (measured 3 Nov 2026), and scoring without live evidence is what Layer 2 exists to prevent, so
+ * when research fails the caller shows the Layer 1 database assessment.
  */
 async function research(modelId: string, firm: string, kind: Kind | undefined, country: string, abortSignal: AbortSignal) {
   const retrievedUrls = new Set<string>();

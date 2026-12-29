@@ -1,7 +1,9 @@
+import { generateText } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createSystemMessage,
+  THINKING_HEADROOM_TOKENS,
   getAskModel,
   getAskSimpleModel,
   getPsychologyCoachModel,
@@ -34,7 +36,21 @@ describe("ask provider helpers", () => {
     }
     expect(getAskModel().provider).toBe("anthropic.messages");
     expect(getAskSimpleModel().provider).toBe("anthropic.messages");
-    expect(getPsychologyCoachModel().provider).toBe("openai.chat");
+    expect(getPsychologyCoachModel().provider).toBe("anthropic.messages");
+  });
+
+  it("leaves room for thinking on top of the reply limit", async () => {
+    vi.stubEnv("ASK_COACH_MODEL", undefined);
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-claude-key");
+    const fetchMock = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response("{}", { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await generateText({ model: getPsychologyCoachModel(), maxOutputTokens: 240, prompt: "hi", maxRetries: 0 }).catch(() => null);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body).toMatchObject({ max_tokens: 240 + THINKING_HEADROOM_TOKENS, output_config: { effort: "low" } });
   });
 
   it("retains explicit GPT model overrides", () => {

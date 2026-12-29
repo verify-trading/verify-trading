@@ -32,8 +32,8 @@ const COACH_FALLBACK_LINE = "Sorry — I lost my train of thought for a second t
 // the coach starts opening calls with COACH_FALLBACK_LINE, check this before blaming the model.
 const TURN_BUDGET_MS = 25_000;
 
-// The real cap on one spoken turn: the gateway ignores/rejects maxOutputTokens (see
-// provider.ts), and an unbounded answer is a monologue the trader cannot interrupt.
+// The real cap on one spoken turn: maxOutputTokens also has to cover thinking (see
+// provider.ts), so it is no guide to what is spoken, and an unbounded answer is a monologue the trader cannot interrupt.
 // ~4 chars per token, matching the 240 the request asks for.
 const SPOKEN_CHAR_BUDGET = 960;
 
@@ -52,6 +52,8 @@ const SILENT_TURN_DIRECTIVE =
 // finally hangs up. One steady line tells them the line is still open; after that, silence is
 // the correct answer to silence.
 const STILL_HERE_LINE = "I'll stay on the line — say something when you're ready.";
+
+const CALL_CONNECTED = "[The call has just connected.]";
 
 type ChatMessage = { role: string; content: unknown };
 
@@ -159,13 +161,15 @@ export async function POST(request: Request) {
     const messages: ModelMessage[] = incoming
       .filter((m) => m.role === "user" || m.role === "assistant")
       .map((m) => ({ role: m.role as "user" | "assistant", content: messageText(m.content) }))
-      .filter((m) => m.content.length > 0);
+      .filter((m) => m.content.trim().length > 0);
     // How many turns in a row have brought no new speech. Each silent turn appends only our own
     // reply, so the run of assistant messages at the tail IS that count; an empty list is the
     // same situation at the very start of the call. Covers both shapes of a no-new-input turn.
     let silentTurns = messages.length === 0 ? 1 : 0;
     while (messages.at(-1 - silentTurns)?.role === "assistant") silentTurns += 1;
     if (silentTurns === 1) messages.push({ role: "user", content: SILENT_TURN_DIRECTIVE });
+    // Every call opens with the companion's greeting, but Claude's API wants a user turn first.
+    if (messages[0]?.role === "assistant") messages.unshift({ role: "user", content: CALL_CONNECTED });
 
     // From the second silence on, answer without the model at all: one steady line, then
     // nothing. `null` means "ask the model" — an empty string is a deliberate silent turn and

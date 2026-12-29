@@ -626,6 +626,18 @@ describe("calculator answers", () => {
 });
 
 describe("mergeToolOwnedNumbers", () => {
+  it("takes the numbers from the asset the card is about, not the last one looked up", () => {
+    const briefing = (asset: string, price: string) => ({ type: "briefing" as const, asset, price, change: "+1.00%", direction: "up" as const, level1: `${price}1`, level2: `${price}2`, event: "None", verdict: "v" });
+    const read = (asset: string, price: string) => ({ toolName: "get_market_briefing", output: { card: briefing(asset, price) } });
+    const results = [read("SILVER", "42.52"), read("GOLD", "3592.32")];
+    expect(mergeToolOwnedNumbers(briefing("Silver", "1"), results)).toMatchObject({ asset: "SILVER", price: "42.52" });
+    expect(mergeToolOwnedNumbers(briefing("Silver (XAG/USD)", "1"), results)).toMatchObject({ asset: "SILVER", price: "42.52" });
+    expect(mergeToolOwnedNumbers(briefing("GOLD", "1"), results)).toMatchObject({ asset: "GOLD", price: "3592.32" });
+    // Named some other way: the first one read is the subject.
+    expect(mergeToolOwnedNumbers(briefing("XAG", "1"), results)).toMatchObject({ asset: "SILVER", price: "42.52" });
+    expect(mergeToolOwnedNumbers(briefing("SILVER", "1"), [...results, read("SILVER", "42.60")])).toMatchObject({ price: "42.60" });
+  });
+
   it("returns the model card untouched when no matching tool card exists", () => {
     expect(mergeToolOwnedNumbers(insightCard, [])).toEqual(insightCard);
   });

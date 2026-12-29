@@ -229,9 +229,25 @@ export function mergeToolOwnedNumbers(
     return null;
   };
 
+  // Several markets may be read in one turn (silver, then gold to compare). The numbers must come
+  // from the one this card is about; failing a match, the first one read, which is the subject.
+  type AssetCard = Extract<AskCard, { type: "briefing" | "setup" }>;
+  const findAssetCard = (toolName: string, type: AssetCard["type"]) => {
+    const cards = toolResults
+      .filter((result) => result.toolName === toolName)
+      .map(parseToolCard)
+      .filter((candidate): candidate is AssetCard => candidate?.type === type);
+    const key = (asset: string) => asset.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const wanted = "asset" in card ? key(card.asset) : "";
+    const matches = cards.filter(({ asset }) => key(asset) === wanted);
+    const near = cards.filter(({ asset }) => wanted && key(asset) && (wanted.includes(key(asset)) || key(asset).includes(wanted)));
+    // The latest read of the right asset has the freshest price.
+    return matches.at(-1) ?? near.at(-1) ?? cards[0] ?? null;
+  };
+
   if (card.type === "briefing") {
-    const toolCard = findToolCard("get_market_briefing", "briefing");
-    if (toolCard && toolCard.type === "briefing") {
+    const toolCard = findAssetCard("get_market_briefing", "briefing");
+    if (toolCard?.type === "briefing") {
       return {
         ...card,
         asset: toolCard.asset,
@@ -245,8 +261,8 @@ export function mergeToolOwnedNumbers(
   }
 
   if (card.type === "setup") {
-    const toolCard = findToolCard("get_market_setup", "setup");
-    if (toolCard && toolCard.type === "setup") {
+    const toolCard = findAssetCard("get_market_setup", "setup");
+    if (toolCard?.type === "setup") {
       return {
         ...card,
         asset: toolCard.asset,
