@@ -24,6 +24,8 @@ import {
   getEconomicCalendarWeekSnapshot,
   shouldRefreshEconomicCalendar,
 } from "@/lib/markets/rapidapi-economic-calendar";
+import { fetchOfficialNews, OFFICIAL_NEWS_CACHE_KEY, type OfficialNews } from "@/lib/markets/official-news";
+import { needsResultFetch, RESULT_FETCH_CACHE_KEY, takeResultFetch, type ResultFetchCount } from "@/lib/markets/release-results";
 import { logger } from "@/lib/observability/logger";
 
 /**
@@ -267,6 +269,19 @@ export async function GET(request: Request) {
           from: calendar.from,
           to: calendar.to,
         });
+      } else if (needsResultFetch(economicCalendarCache?.payload?.items ?? [], economicCalendarCache?.fetchedAt, startedAt.getTime())) {
+        // A big release is out and we have no figure yet.
+        const used = await readCacheRow<ResultFetchCount>(RESULT_FETCH_CACHE_KEY);
+        const next = takeResultFetch(used?.payload, startedAt.getTime());
+        if (next) {
+          // Counted before the call: a failed request still uses the allowance.
+          await upsertCache(RESULT_FETCH_CACHE_KEY, next);
+          const calendar = await getEconomicCalendarWeekSnapshot(economicCalendarCache?.payload ?? null);
+          await upsertCache(ECONOMIC_CALENDAR_CACHE_KEY, calendar);
+          recordAction(`economicCalendar:results:${next.count}`);
+        } else {
+          recordAction("economicCalendar:results-allowance-used");
+        }
       } else {
         recordAction("economicCalendar:cached", {
           fetchedAt: economicCalendarCache?.fetchedAt ?? null,
@@ -288,6 +303,17 @@ export async function GET(request: Request) {
       recordAction("intelligence:cached", {
         fetchedAt: intelligenceCache?.fetchedAt ?? null,
       });
+    }
+
+    // 5b. Official announcements behind Ask's starter questions
+    try {
+      const previousNews = await readCacheRow<OfficialNews>(OFFICIAL_NEWS_CACHE_KEY);
+      const { bySource, failed } = await fetchOfficialNews(previousNews?.payload ?? null, startedAt.getTime());
+      await upsertCache(OFFICIAL_NEWS_CACHE_KEY, { bySource });
+      recordAction(`officialNews:${Object.values(bySource).flat().length}${failed.length ? `:unread:${failed.join(",")}` : ""}`);
+    } catch (error) {
+      recordAction("officialNews:error");
+      recordError("officialNews", error, "Official news refresh failed.");
     }
 
     // 6. Daily market brief (AI: daily after 07:00 Europe/London, cached for the UI)

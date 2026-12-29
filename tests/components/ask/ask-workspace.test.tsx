@@ -2,7 +2,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ImgHTMLAttributes, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UIMessage } from "@ai-sdk/react";
@@ -122,11 +122,25 @@ vi.mock("@/lib/supabase/auth-context", () => ({
   }),
 }));
 
-import { suggestionPrompts } from "@/components/ask/ask-chat-helpers";
 import { AskWorkspace } from "@/components/ask/ask-workspace";
 import { useAskStore } from "@/components/ask/store";
 
-const SAMPLE_PRESET_PROMPT = suggestionPrompts[0];
+const SAMPLE_PRESET_PROMPT = "How do I check a broker's licence?";
+
+/** Starters come from the general list here, because the pool request is not mocked. */
+async function tapStarter() {
+  const row = await screen.findByRole("region", { name: "Suggested questions" });
+  const button = within(row).getAllByRole("button").find((b) => b.textContent?.endsWith("?"))!;
+  const question = button.textContent!;
+  fireEvent.click(button);
+  return question;
+}
+
+async function tapStarterAndSend() {
+  const question = await tapStarter();
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  return question;
+}
 
 const mockFetch = vi.fn<typeof fetch>();
 
@@ -217,6 +231,7 @@ describe("AskWorkspace", () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.unstubAllGlobals();
   });
 
@@ -481,6 +496,19 @@ describe("AskWorkspace", () => {
     });
   });
 
+  it("fills the input with the exact question, sends nothing, and hides the row until it is cleared", async () => {
+    renderWithQueryClient(<AskWorkspace />);
+
+    const question = await tapStarter();
+
+    expect(useAskStore.getState().draft).toBe(question);
+    expect(mockSendMessage).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Suggested questions" })).not.toBeInTheDocument();
+
+    act(() => useAskStore.setState({ draft: "" }));
+    expect(await screen.findByRole("region", { name: "Suggested questions" })).toBeInTheDocument();
+  });
+
   it("keeps the submitted suggestion visible after clicking a preset prompt", async () => {
     mockSendMessage.mockImplementationOnce(async () => {
       await latestUseChatOptions?.onFinish?.({
@@ -509,10 +537,10 @@ describe("AskWorkspace", () => {
 
     renderWithQueryClient(<AskWorkspace />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: SAMPLE_PRESET_PROMPT })[0]);
+    const question = await tapStarterAndSend();
 
     await waitFor(() => {
-      expect(screen.getAllByText(SAMPLE_PRESET_PROMPT).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(question).length).toBeGreaterThan(0);
       expect(screen.getAllByText("Stay Sharp").length).toBeGreaterThan(0);
     });
 
@@ -561,7 +589,7 @@ describe("AskWorkspace", () => {
 
     renderWithQueryClient(<AskWorkspace />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: SAMPLE_PRESET_PROMPT })[0]);
+    await tapStarterAndSend();
 
     await waitFor(() => {
       expect(screen.getAllByText(ASK_USER_MESSAGE_INVALID_RESPONSE).length).toBeGreaterThan(0);
@@ -576,7 +604,7 @@ describe("AskWorkspace", () => {
 
     renderWithQueryClient(<AskWorkspace />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: SAMPLE_PRESET_PROMPT })[0]);
+    await tapStarterAndSend();
 
     await waitFor(() => {
       expect(
@@ -635,7 +663,7 @@ describe("AskWorkspace", () => {
 
     renderWithQueryClient(<AskWorkspace />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: SAMPLE_PRESET_PROMPT })[0]);
+    await tapStarterAndSend();
 
     await waitFor(() => {
       expect(screen.getByText("Limit reached")).toBeInTheDocument();

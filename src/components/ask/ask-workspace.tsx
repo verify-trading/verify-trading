@@ -18,7 +18,6 @@ import {
   fetchSessionList,
   fileToDataUrl,
   isDefined,
-  suggestionPrompts,
   type AskChatMessage,
 } from "@/components/ask/ask-chat-helpers";
 import { createAskChatFetch } from "@/components/ask/ask-chat-fetch";
@@ -28,12 +27,14 @@ import { AskImageModal } from "@/components/ask/ask-image-modal";
 import { AskSessionSidebar } from "@/components/ask/ask-session-sidebar";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { AskStarterRow } from "@/components/ask/ask-starter-row";
 import { AskThread } from "@/components/ask/ask-thread";
 import {
   mapPersistedMessageToStoreMessage,
   useAskStore,
   type AskMessage,
 } from "@/components/ask/store";
+import { useAskStarters } from "@/components/ask/use-ask-starters";
 import { useVisualViewportKeyboardInset } from "@/components/ask/use-visual-viewport-keyboard-inset";
 import {
   ASK_USER_MESSAGE_INVALID_RESPONSE,
@@ -47,6 +48,7 @@ import {
   isPinnedNearBottom,
 } from "@/lib/ask/scroll-thread";
 import { askToolStatusSchema, type AskToolStatus } from "@/lib/ask/stream";
+import { useVisitorCountry } from "@/lib/compare/visitor-country";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getAccountMenuQueryKey } from "@/lib/auth/account-menu-query";
@@ -416,6 +418,11 @@ function AskWorkspaceContent() {
     !clearingAskUrlSessionRef.current &&
     !urlCatchingUpToStore &&
     (sessionId !== urlSessionId || hydratedSessionRef.current !== urlSessionId);
+
+  const country = useVisitorCountry();
+  const isEmptyChat = messages.length === 0 && !isResolvingUrlSession && !isOpeningSession && !isLoadingHistory;
+  const { data: starters, refetch: refetchStarters } = useAskStarters({ country, userId: user?.id, enabled: isEmptyChat });
+  const showStarters = isEmptyChat && !draft && !attachment;
 
   const upsertSession = useCallback((nextSessionId: string, title: string) => {
     const updatedAt = new Date().toISOString();
@@ -893,8 +900,6 @@ function AskWorkspaceContent() {
               {messages.length === 0 ? (
                 <AskEmptyState
                   isLoadingHistory={isResolvingUrlSession || isOpeningSession || isLoadingHistory}
-                  prompts={suggestionPrompts}
-                  onPromptClick={(prompt) => void submit(prompt)}
                 />
               ) : (
                 <AskThread
@@ -933,6 +938,19 @@ function AskWorkspaceContent() {
                   : undefined
               }
             >
+              {showStarters && starters?.length && country ? (
+                <AskStarterRow
+                  starters={starters}
+                  country={country}
+                  onSelect={(question) => {
+                    // Fills the input to edit; only Send uses a credit.
+                    setDraft(question);
+                    setPrefillFocusSignal((value) => value + 1);
+                  }}
+                  onExpired={() => void refetchStarters()}
+                />
+              ) : null}
+
               {isDailyLimitReached ? (
                 <div className="pointer-events-none px-2.5 pt-2 sm:px-6 sm:pt-3">
                   <div className="pointer-events-auto mx-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-xl border border-[rgba(242,109,109,0.28)] px-3.5 py-2.5">

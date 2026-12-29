@@ -45,7 +45,7 @@ async function countryRows(country: string): Promise<Array<CountryFitRow & { ent
 export const getCountryRows = unstable_cache(
   async (country: string): Promise<Record<string, CountryFitRow>> =>
     Object.fromEntries((await countryRows(country)).map(({ entityId, ...row }) => [entityId, row])),
-  ["bts-country-rows-v1"],
+  ["bts-country-rows-v2"],
   { revalidate: 86400, tags: ["bts"] },
 );
 

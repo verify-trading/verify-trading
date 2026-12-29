@@ -23,6 +23,11 @@ vi.mock("@/lib/markets/rapidapi-economic-calendar", () => ({
   shouldRefreshEconomicCalendar: vi.fn(),
 }));
 
+vi.mock("@/lib/markets/official-news", () => ({
+  OFFICIAL_NEWS_CACHE_KEY: "starters:official-news",
+  fetchOfficialNews: vi.fn(async () => ({ bySource: {}, failed: [] })),
+}));
+
 import { GET } from "@/app/api/cron/markets/route";
 import { getMarketIntelligenceSnapshot } from "@/lib/markets/newsdata-market-intelligence";
 import {

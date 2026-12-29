@@ -333,7 +333,8 @@ describe("createAskTools", () => {
     );
 
     expect(getFcaStatusImpl).not.toHaveBeenCalled();
-    expect(result).toEqual({
+    // Not toEqual: the firm's own country list may come along (prop-firm-access.ts).
+    expect(result).toMatchObject({
       card: {
         type: "broker",
         name: "FTMO",

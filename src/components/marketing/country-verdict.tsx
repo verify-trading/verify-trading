@@ -1,38 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
 
 import { formatRecordDate, ScoreBar, VerdictBadge } from "@/components/marketing/entity-ui";
 import type { OfficialScore } from "@/lib/compare/bts-l2";
 import type { Verdict } from "@/lib/compare/entities";
 import {
-  BTS_COUNTRIES,
-  COUNTRY_COOKIE,
-  GEO_COOKIE,
   countryFlag,
   countryName,
   countryView,
-  normalizeCountry,
   type BtsVerdict,
   type CountryFitRow,
 } from "@/lib/compare/bts";
-
-const readCookie = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1] ?? null;
-const CHANGED = "vt-country-change";
-
-const subscribeCountryChange = (onChange: () => void) => {
-  window.addEventListener(CHANGED, onChange);
-  return () => window.removeEventListener(CHANGED, onChange);
-};
-const getVisitorCountry = () => normalizeCountry(readCookie(COUNTRY_COOKIE) ?? readCookie(GEO_COOKIE));
-
-/** The visitor's country: saved choice, else the IP guess middleware stored, else XX. Null during SSR. */
-function useVisitorCountry(): string | null {
-  return useSyncExternalStore(subscribeCountryChange, getVisitorCountry, () => null);
-}
-
-const OPTIONS = [...BTS_COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+import { COUNTRY_OPTIONS, saveVisitorCountry, useVisitorCountry } from "@/lib/compare/visitor-country";
 
 /**
  * "Showing results for 🇬🇧 United Kingdom · Change". The choice is saved in a cookie and wins over the IP guess.
@@ -52,15 +32,13 @@ export function CountryPicker({ country, refresh = false }: { country: string; r
           aria-label="Change country"
           value={country}
           onChange={(ev) => {
-            const next = ev.target.value;
-            document.cookie = `${COUNTRY_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-            window.dispatchEvent(new Event(CHANGED));
+            saveVisitorCountry(ev.target.value);
             if (refresh) router.refresh();
           }}
           className="absolute inset-0 cursor-pointer opacity-0"
         >
           <option value="XX">Global (country unknown)</option>
-          {OPTIONS.map((c) => (
+          {COUNTRY_OPTIONS.map((c) => (
             <option key={c} value={c}>{countryName(c)}</option>
           ))}
         </select>

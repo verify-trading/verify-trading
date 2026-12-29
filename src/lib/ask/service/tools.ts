@@ -2,6 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 
 import { getAskWebSearchTool } from "@/lib/ask/service/provider";
+import { propFirmAccess } from "@/lib/compare/prop-firm-access";
 
 import { httpUrlSchema, type AskCard, type AskUiMeta, type BriefingCard } from "@/lib/ask/contracts";
 import {
@@ -282,7 +283,9 @@ export function createAskTools(dependencies: AskServiceDependencies) {
       execute: async ({ name, country }) => {
         const result = await resolveVerificationToolResult(name, dependencies, country ?? dependencies.brokerPreferences?.country ?? dependencies.country);
         checkedCandidates.add(name.toLowerCase());
-        return result;
+        const bts = "bts" in result ? result.bts : undefined;
+        const countryAccess = propFirmAccess(bts?.firm || name, country ?? bts?.countryCode);
+        return countryAccess ? { ...result, countryAccess } : result;
       },
     }),
     persist_discovered_prop_firm: tool({

@@ -7,7 +7,6 @@ import {
   AskSessionListSkeleton,
   AskSessionLoadMoreSkeleton,
 } from "@/components/ask/ask-skeletons";
-import { Logo } from "@/components/site/logo";
 import { Button } from "@/components/ui/button";
 import type { AskSessionListItem } from "@/lib/ask/contracts";
 
@@ -148,10 +147,9 @@ export function AskSessionSidebar({
         Inner min-width matches expanded aside per breakpoint so the clip animation stays aligned.
       */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:min-w-[20rem] xl:min-w-[24rem] lg:flex-row">
-          {/* Phones: the app's Ask header (logo, title, saved count; history and new chat on the right). lg+: icon rail. */}
+          {/* Phones: the app's Ask header (title, saved count; history and new chat on the right). lg+: icon rail. */}
           <div className="flex h-14 shrink-0 flex-row items-center justify-between gap-2 border-white/[0.06] px-4 py-0 lg:h-auto lg:w-14 lg:px-0 lg:py-3 lg:flex-col lg:justify-start lg:gap-3 lg:border-r">
           <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-            <Logo size="avatar" innerWordmark={false} />
             <div className="min-w-0">
               <p className="text-[24px] font-bold leading-tight tracking-[-0.5px] text-white">Ask</p>
               {sessions.length ? (
