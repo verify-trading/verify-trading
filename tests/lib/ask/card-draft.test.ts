@@ -52,17 +52,19 @@ describe("Ask card drafts", () => {
     expect(onDraft).toHaveBeenLastCalledWith({ card });
   });
 
-  it("never forwards the model's own levels, at any point while they are written", async () => {
-    const drafts: (AskCardDraft | null)[] = [];
-    const read = createCardDraftReader(draft => drafts.push(draft));
+  it.each([
+    { type: "setup", asset: "US100", bias: "Bullish", entry: "777", stop: "770", target: "790", rr: "2:1", confidence: "High", rationale: "Why.", verdict: "Go." },
+    { type: "briefing", asset: "US100", price: "777", change: "+1%", direction: "up", level1: "790", level2: "770", event: null, verdict: "Go." },
+    { type: "chart", pattern: "Flag", bias: "Bullish", entry: "777", stop: "770", target: "790", rr: "2:1", confidence: "High", verdict: "Go." },
+    { type: "plan", rationale: "Why.", verdict: "Go." },
+    { type: "broker", name: "Firm" },
+    { type: "insight", variant: "broker_discovery", headline: card.headline, body: card.body, verdict: card.verdict },
+  ])("never opens a card that is missing checked figures or must wait ($type)", async item => {
+    const emit = vi.fn();
+    const read = createCardDraftReader(emit, mergeMarketCard);
     await read({ type: "tool-input-start", id, toolName });
-    await read({ type: "tool-input-delta", id: "other", delta: input });
-    const setup = { type: "setup", asset: "US100", entry: "777.77", confidence: "High", rationale: "Risk ٢% or two lots.\nWait for \"support\" at 0.95" };
-    for (const delta of JSON.stringify({ card_json: JSON.stringify(setup) })) {
-      await read({ type: "tool-input-delta", id, delta });
-    }
-    expect(drafts.at(-1)).toEqual({ card: { type: "setup", asset: "US100", confidence: "High", rationale: setup.rationale } });
-    expect(JSON.stringify(drafts)).not.toMatch(/777|range/);
+    for (const delta of JSON.stringify({ card_json: JSON.stringify(item) })) await read({ type: "tool-input-delta", id, delta });
+    expect(emit).not.toHaveBeenCalled();
   });
 
   it("opens a market card with the prices of the asset it is about", async () => {
@@ -88,7 +90,7 @@ describe("Ask card drafts", () => {
 
   it.each(["list_verified_entities", "verify_entity", "persist_discovered_prop_firm"])("withholds insights after %s across attempts", async name => {
     const emit = vi.fn();
-    const read = createCardDraftReader(emit);
+    const read = createCardDraftReader(emit, mergeMarketCard);
     await read({ type: "tool-input-start", id: "check", toolName: name });
     for (const attempt of ["a", "b"]) {
       await read({ type: "tool-input-start", id: attempt, toolName });
@@ -119,15 +121,5 @@ describe("Ask card drafts", () => {
     expect(result.data).toEqual(card);
     expect(model.doStreamCalls).toHaveLength(0);
     expect(onDraft).not.toHaveBeenCalled();
-  });
-
-  it("ignores broker and discovery cards", async () => {
-    const emit = vi.fn();
-    const read = createCardDraftReader(emit);
-    for (const item of [{ type: "broker", name: "Firm" }, { ...card, variant: "broker_discovery" }]) {
-      await read({ type: "tool-input-start", id, toolName });
-      await read({ type: "tool-input-delta", id, delta: JSON.stringify({ card_json: JSON.stringify(item) }) });
-    }
-    expect(emit).not.toHaveBeenCalled();
   });
 });

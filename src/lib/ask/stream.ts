@@ -5,34 +5,39 @@ import { askUiMetaSchema, stripAskInternalCitationMarkers, type AskStreamSession
 export const ASK_DRAFT_HEADER = "x-ask-card-drafts";
 
 const prose = z.string().transform(stripAskInternalCitationMarkers).optional();
-// Ignore incomplete enum values until the model finishes the word.
-const bias = z.enum(["Bullish", "Bearish", "Neutral"]).optional().catch(undefined);
-const confidence = z.enum(["Low", "Medium", "High"]).optional().catch(undefined);
-const figure = z.string().optional();
-
+const insight = z.object({ type: z.literal("insight"), variant: z.never().optional(), headline: prose, body: prose, verdict: prose });
 const briefing = z.object({ type: z.literal("briefing"), asset: prose, event: prose.nullable(), verdict: prose });
-const setup = z.object({ type: z.literal("setup"), asset: prose, bias, confidence, rationale: prose, verdict: prose });
-const otherCards = [
-  z.object({ type: z.literal("insight"), variant: z.never().optional(), headline: prose, body: prose, verdict: prose }),
-  z.object({ type: z.literal("chart"), pattern: prose, bias, confidence, verdict: prose }),
-  z.object({ type: z.literal("plan"), rationale: prose, verdict: prose }),
-  z.object({ type: z.literal("projection"), verdict: prose }),
-  z.object({ type: z.literal("calc"), verdict: prose }),
-  z.object({ type: z.literal("guru"), name: prose, trackRecord: prose, verdict: prose }),
-] as const;
+const setup = z.object({
+  type: z.literal("setup"),
+  asset: prose,
+  // Half a word ("Bul") counts as absent.
+  bias: z.enum(["Bullish", "Bearish", "Neutral"]).optional().catch(undefined),
+  confidence: z.enum(["Low", "Medium", "High"]).optional().catch(undefined),
+  rationale: prose,
+  verdict: prose,
+});
 
-/** Strip model-supplied numeric fields before adding tool results. */
-export const askCardWordsSchema = z.discriminatedUnion("type", [briefing, setup, ...otherCards]);
+/** What may be taken from a card the model is still writing: its words, never its own prices. */
+export const askCardWordsSchema = z.discriminatedUnion("type", [insight, briefing, setup]);
 
+/**
+ * A card that can be shown while its text is still being written. Every figure is required, from this
+ * turn's market tools, so nothing on it is ever blank or a stand-in. Other card types wait until done.
+ */
 export const askCardDraftSchema = z.object({
   card: z.discriminatedUnion("type", [
-    briefing.extend({ price: figure, change: figure, direction: z.enum(["up", "down"]).optional(), level1: figure, level2: figure }),
-    setup.extend({ entry: figure, stop: figure, target: figure, rr: figure }),
-    ...otherCards,
+    insight,
+    briefing.extend({
+      asset: z.string(), price: z.string(), change: z.string(), direction: z.enum(["up", "down"]), level1: z.string(), level2: z.string(),
+    }),
+    setup.extend({
+      asset: z.string(), bias: z.enum(["Bullish", "Bearish", "Neutral"]), entry: z.string(), stop: z.string(), target: z.string(), rr: z.string(),
+    }),
   ]),
   uiMeta: askUiMetaSchema.optional(),
 });
 
+export type AskCardWords = z.infer<typeof askCardWordsSchema>;
 export type AskCardDraft = z.infer<typeof askCardDraftSchema>;
 export type AskDraftCard = AskCardDraft["card"];
 

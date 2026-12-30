@@ -2,12 +2,6 @@ import { InteractiveMarketMiniChart, InteractiveProjectionCurve } from "@/compon
 import type { AskCard, AskUiMeta } from "@/lib/ask/contracts";
 import type { AskDraftCard } from "@/lib/ask/stream";
 
-type CardOfType<T extends AskCard["type"]> = Extract<AskCard | AskDraftCard, { type: T }>;
-
-function PendingValue() {
-  return <span role="status" aria-label="Checking value" className="inline-block h-[0.7em] w-12 animate-pulse rounded-full bg-[var(--vt-blue)]/20 motion-reduce:animate-none" />;
-}
-
 function formatDisplayMoney(value: number, currencySymbol?: string) {
   const symbol = currencySymbol ?? "£";
   const rounded = Number(value.toFixed(2));
@@ -343,7 +337,7 @@ function BriefingCard({
   card,
   uiMeta,
 }: {
-  card: CardOfType<"briefing">;
+  card: Extract<AskCard | AskDraftCard, { type: "briefing" }>;
   uiMeta?: AskUiMeta;
 }) {
   const isUp = card.direction === "up";
@@ -363,7 +357,7 @@ function BriefingCard({
     <CardFrame
       eyebrow="Market Briefing"
       accentClassName="text-[var(--vt-blue)]"
-      trailing={card.price ? <span className="text-[var(--vt-green)]">Live</span> : null}
+      trailing={<span className="text-[var(--vt-green)]">Live</span>}
     >
       <div className="space-y-4">
         <div className="flex min-w-0 flex-wrap items-end gap-2 sm:gap-3">
@@ -372,7 +366,7 @@ function BriefingCard({
               {card.asset}
             </div>
             <div className="mt-2 break-words text-2xl font-black tracking-[-0.05em] text-white sm:text-3xl">
-              {card.price ?? <PendingValue />}
+              {card.price}
             </div>
           </div>
           <div
@@ -380,10 +374,10 @@ function BriefingCard({
               isUp ? "text-[var(--vt-green)]" : "text-[var(--vt-coral)]"
             }`}
           >
-            {card.change ? `${isUp ? "▲" : "▼"} ${card.change}` : <PendingValue />}
+            {isUp ? "▲" : "▼"} {card.change}
           </div>
         </div>
-        {card.asset && uiMeta?.marketSeries ? (
+        {uiMeta?.marketSeries ? (
           <InteractiveMarketMiniChart points={uiMeta.marketSeries} up={isUp} asset={card.asset} />
         ) : null}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -391,13 +385,13 @@ function BriefingCard({
             <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--vt-muted)] sm:text-[11px]">
               {level1Label}
             </div>
-            <div className="mt-1 break-words text-sm font-bold text-[var(--vt-coral)]">{card.level1 ?? <PendingValue />}</div>
+            <div className="mt-1 break-words text-sm font-bold text-[var(--vt-coral)]">{card.level1}</div>
           </div>
           <div className="min-w-0 rounded-2xl bg-[var(--vt-card-alt)] p-3">
             <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--vt-muted)] sm:text-[11px]">
               {level2Label}
             </div>
-            <div className="mt-1 break-words text-sm font-bold text-[var(--vt-green)]">{card.level2 ?? <PendingValue />}</div>
+            <div className="mt-1 break-words text-sm font-bold text-[var(--vt-green)]">{card.level2}</div>
           </div>
         </div>
         {card.event ? (
@@ -405,28 +399,29 @@ function BriefingCard({
             {card.event}
           </div>
         ) : null}
-        <div className="border-t border-white/[0.06] pt-3">
-          <p className="text-sm leading-relaxed text-slate-200">{card.verdict}</p>
-        </div>
+        {card.verdict ? (
+          <div className="border-t border-white/[0.06] pt-3">
+            <p className="text-sm leading-relaxed text-slate-200">{card.verdict}</p>
+          </div>
+        ) : null}
       </div>
     </CardFrame>
   );
 }
 
-function CalcCard({ card }: { card: CardOfType<"calc"> }) {
-  const checked = "lots" in card ? card : undefined;
+function CalcCard({ card }: { card: Extract<AskCard, { type: "calc" }> }) {
   return (
     <CardFrame eyebrow="Position Size" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-4">
         <div className="rounded-3xl bg-[var(--vt-coral)] px-3 py-4 text-center sm:px-4 sm:py-5">
-          <div className="text-4xl font-black tracking-[-0.08em] text-white sm:text-5xl">{checked?.lots ?? <PendingValue />}</div>
+          <div className="text-4xl font-black tracking-[-0.08em] text-white sm:text-5xl">{card.lots}</div>
           <div className="mt-1 text-sm font-semibold text-white/80">lots</div>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {[
-            ["Account", checked?.account],
-            ["Risk", checked?.risk_pct],
-            ["SL", checked && `${checked.sl_pips} pips`],
+            ["Account", card.account],
+            ["Risk", card.risk_pct],
+            ["SL", `${card.sl_pips} pips`],
           ].map(([label, value]) => (
             <div
               key={label}
@@ -435,7 +430,7 @@ function CalcCard({ card }: { card: CardOfType<"calc"> }) {
               <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--vt-muted)] sm:text-[11px]">
                 {label}
               </div>
-              <div className="mt-1 break-words text-sm font-bold text-white">{value ?? <PendingValue />}</div>
+              <div className="mt-1 break-words text-sm font-bold text-white">{value}</div>
             </div>
           ))}
         </div>
@@ -455,12 +450,11 @@ const GURU_TIER_STYLE = {
   Caution: { accent: "text-[var(--vt-amber)]" },
 } as const;
 
-function GuruCard({ card }: { card: CardOfType<"guru"> }) {
-  const checked = "tier" in card ? card : undefined;
-  const accent = checked ? GURU_TIER_STYLE[checked.tier].accent : "text-[var(--vt-muted)]";
+function GuruCard({ card }: { card: Extract<AskCard, { type: "guru" }> }) {
+  const accent = GURU_TIER_STYLE[card.tier].accent;
 
   return (
-    <CardFrame eyebrow="Guru Check" accentClassName={accent} trailing={<span className={accent}>{checked?.tier ?? <PendingValue />}</span>}>
+    <CardFrame eyebrow="Guru Check" accentClassName={accent} trailing={<span className={accent}>{card.tier}</span>}>
       <div className="space-y-4">
         <div className="text-lg font-black text-white sm:text-xl">{card.name}</div>
         <div className="rounded-2xl bg-[var(--vt-card-alt)] p-3">
@@ -469,9 +463,9 @@ function GuruCard({ card }: { card: CardOfType<"guru"> }) {
           </div>
           <div className="mt-1 break-words text-sm font-bold text-white">{card.trackRecord}</div>
         </div>
-        {checked?.tier === "Caution" && checked.citationUrl ? (
+        {card.tier === "Caution" && card.citationUrl ? (
           <a
-            href={checked.citationUrl}
+            href={card.citationUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--vt-amber)] underline underline-offset-2"
@@ -487,7 +481,7 @@ function GuruCard({ card }: { card: CardOfType<"guru"> }) {
   );
 }
 
-function InsightCard({ card }: { card: CardOfType<"insight"> }) {
+function InsightCard({ card }: { card: Extract<AskCard | AskDraftCard, { type: "insight" }> }) {
   return (
     <CardFrame eyebrow="Trading Insight" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-4">
@@ -495,9 +489,11 @@ function InsightCard({ card }: { card: CardOfType<"insight"> }) {
           {card.headline}
         </div>
         <p className="whitespace-pre-line text-sm leading-relaxed text-slate-200 sm:leading-7">{card.body}</p>
-        <div className="border-t border-white/[0.06] pt-3">
-          <p className="text-sm font-semibold leading-relaxed text-[var(--vt-blue)]">{card.verdict}</p>
-        </div>
+        {card.verdict ? (
+          <div className="border-t border-white/[0.06] pt-3">
+            <p className="text-sm font-semibold leading-relaxed text-[var(--vt-blue)]">{card.verdict}</p>
+          </div>
+        ) : null}
       </div>
     </CardFrame>
   );
@@ -528,22 +524,22 @@ function chartConfidenceClass(confidence: string) {
 }
 
 /** Bias chip + R:R, the level grid, and the confidence line — shared by the chart and setup cards. */
-function BiasAndRewardRow({ bias, rr }: { bias?: string; rr?: string }) {
+function BiasAndRewardRow({ bias, rr }: { bias: string; rr: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span
-        className={`inline-flex max-w-[min(100%,12rem)] items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] sm:max-w-none sm:text-xs ${bias ? chartBiasChipClass(bias) : "invisible"}`}
+        className={`inline-flex max-w-[min(100%,12rem)] items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] sm:max-w-none sm:text-xs ${chartBiasChipClass(bias)}`}
       >
-        {bias ?? "Neutral"}
+        {bias}
       </span>
       <span className="inline-flex shrink-0 items-center rounded-full border border-[color:var(--vt-border)] bg-[var(--vt-card-alt)] px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-white sm:text-xs">
-        R:R {rr ?? <PendingValue />}
+        R:R {rr}
       </span>
     </div>
   );
 }
 
-function LevelGrid({ entry, stop, target }: { entry?: string; stop?: string; target?: string }) {
+function LevelGrid({ entry, stop, target }: { entry: string; stop: string; target: string }) {
   return (
     <div className="grid grid-cols-3 gap-1.5">
       {(
@@ -560,28 +556,28 @@ function LevelGrid({ entry, stop, target }: { entry?: string; stop?: string; tar
           <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--vt-muted)] sm:text-[10px]">
             {label}
           </div>
-          <div className="mt-1 font-mono text-xs font-bold tabular-nums text-white sm:text-sm">{value ?? <PendingValue />}</div>
+          <div className="mt-1 font-mono text-xs font-bold tabular-nums text-white sm:text-sm">{value}</div>
         </div>
       ))}
     </div>
   );
 }
 
-function ConfidenceRow({ confidence }: { confidence?: string }) {
+function ConfidenceRow({ confidence = "" }: { confidence?: string }) {
   return (
-    <div className="flex items-center gap-2 text-[11px] sm:text-xs">
+    // Written after the text below it, so a streaming card keeps the space and nothing shifts.
+    <div className={`flex items-center gap-2 text-[11px] sm:text-xs ${confidence ? "" : "invisible"}`}>
       <span className="font-bold uppercase tracking-[0.14em] text-[var(--vt-muted)]">Confidence</span>
-      <span className={`font-semibold ${chartConfidenceClass(confidence ?? "")}`}>{confidence}</span>
+      <span className={`font-semibold ${chartConfidenceClass(confidence)}`}>{confidence}</span>
     </div>
   );
 }
 
-function ChartAnalysisCard({ card }: { card: CardOfType<"chart"> }) {
-  const checked = "entry" in card ? card : undefined;
+function ChartAnalysisCard({ card }: { card: Extract<AskCard, { type: "chart" }> }) {
   return (
     <CardFrame eyebrow="Chart Analysis" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-3">
-        <BiasAndRewardRow bias={card.bias} rr={checked?.rr} />
+        <BiasAndRewardRow bias={card.bias} rr={card.rr} />
 
         <div className="rounded-xl border border-white/[0.06] bg-black/15 px-3 py-2.5">
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">
@@ -590,7 +586,7 @@ function ChartAnalysisCard({ card }: { card: CardOfType<"chart"> }) {
           <p className="mt-1.5 text-sm font-semibold leading-snug text-white">{card.pattern}</p>
         </div>
 
-        <LevelGrid entry={checked?.entry} stop={checked?.stop} target={checked?.target} />
+        <LevelGrid entry={card.entry} stop={card.stop} target={card.target} />
         <ConfidenceRow confidence={card.confidence} />
 
         <div className="border-t border-white/[0.06] pt-3">
@@ -601,7 +597,7 @@ function ChartAnalysisCard({ card }: { card: CardOfType<"chart"> }) {
   );
 }
 
-function SetupCardView({ card }: { card: CardOfType<"setup"> }) {
+function SetupCardView({ card }: { card: Extract<AskCard | AskDraftCard, { type: "setup" }> }) {
   return (
     <CardFrame eyebrow="Trade Setup" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-3">
@@ -611,55 +607,59 @@ function SetupCardView({ card }: { card: CardOfType<"setup"> }) {
         <LevelGrid entry={card.entry} stop={card.stop} target={card.target} />
         <ConfidenceRow confidence={card.confidence} />
 
-        <div className="border-t border-white/[0.06] pt-3">
-          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Context</div>
-          <p className="mt-2 text-sm leading-relaxed text-slate-200">{card.rationale}</p>
-        </div>
+        {card.rationale ? (
+          <div className="border-t border-white/[0.06] pt-3">
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Context</div>
+            <p className="mt-2 text-sm leading-relaxed text-slate-200">{card.rationale}</p>
+          </div>
+        ) : null}
 
-        <div className="border-t border-white/[0.06] pt-3">
-          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Takeaway</div>
-          <p className="mt-2 text-sm leading-relaxed text-slate-200">{card.verdict}</p>
-        </div>
+        {card.verdict ? (
+          <div className="border-t border-white/[0.06] pt-3">
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Takeaway</div>
+            <p className="mt-2 text-sm leading-relaxed text-slate-200">{card.verdict}</p>
+          </div>
+        ) : null}
       </div>
     </CardFrame>
   );
 }
 
-function planStatTile(label: string, value?: string) {
+function planStatTile(label: string, value: string) {
   return (
     <div key={label} className="min-w-0 rounded-xl border border-white/[0.06] bg-[var(--vt-card-alt)] px-3 py-2.5">
       <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--vt-muted)] sm:text-[11px]">{label}</div>
-      <div className="mt-1 break-words text-sm font-bold text-white">{value ?? <PendingValue />}</div>
+      <div className="mt-1 break-words text-sm font-bold text-white">{value}</div>
     </div>
   );
 }
 
-function PlanCardView({ card }: { card: CardOfType<"plan"> }) {
-  const checked = "startBalance" in card ? card : undefined;
+function PlanCardView({ card }: { card: Extract<AskCard, { type: "plan" }> }) {
   return (
     <CardFrame eyebrow="Growth Plan" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-4">
         <div>
           <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Capital</div>
           <div className="grid grid-cols-2 gap-1.5">
-            {planStatTile("Start", checked && formatDisplayMoney(checked.startBalance, checked.currencySymbol))}
-            {planStatTile("Top Up", checked && formatDisplayMoney(checked.monthlyAdd, checked.currencySymbol))}
+            {planStatTile("Start", formatDisplayMoney(card.startBalance, card.currencySymbol))}
+            {planStatTile("Top Up", formatDisplayMoney(card.monthlyAdd, card.currencySymbol))}
           </div>
         </div>
         <div>
           <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Targets</div>
           <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-            {planStatTile("Daily", checked?.dailyTarget)}
-            {planStatTile("Weekly", checked?.weeklyTarget)}
-            {planStatTile("Monthly", checked?.monthlyTarget)}
+            {planStatTile("Daily", card.dailyTarget)}
+            {planStatTile("Weekly", card.weeklyTarget)}
+            {planStatTile("Monthly", card.monthlyTarget)}
           </div>
         </div>
         <div>
           <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Risk</div>
-          {planStatTile("Max Daily Loss", checked?.maxDailyLoss)}
+          {planStatTile("Max Daily Loss", card.maxDailyLoss)}
         </div>
         <div className="rounded-xl border border-[rgba(34,197,94,0.22)] bg-[rgba(34,197,94,0.08)] px-3 py-2.5 text-xs font-semibold leading-snug text-[var(--vt-green)] sm:text-sm">
-          {checked ? `${checked.projectionMonths}-month base-case projection: ${formatDisplayMoney(checked.projectedBalance, checked.currencySymbol)} (${checked.projectionReturn})` : <PendingValue />}
+          {card.projectionMonths}-month base-case projection:{" "}
+          {formatDisplayMoney(card.projectedBalance, card.currencySymbol)} ({card.projectionReturn})
         </div>
         <div className="border-t border-white/[0.06] pt-3">
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Rationale</div>
@@ -678,27 +678,26 @@ function ProjectionCardView({
   card,
   uiMeta,
 }: {
-  card: CardOfType<"projection">;
+  card: Extract<AskCard, { type: "projection" }>;
   uiMeta?: AskUiMeta;
 }) {
-  const checked = "startBalance" in card ? card : undefined;
   return (
     <CardFrame eyebrow="Projection Engine" accentClassName="text-[var(--vt-blue)]">
       <div className="space-y-4">
-        {checked ? <InteractiveProjectionCurve card={checked} markers={uiMeta?.projectionMarkers} /> : <PendingValue />}
+        <InteractiveProjectionCurve card={card} markers={uiMeta?.projectionMarkers} />
         <div>
           <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--vt-muted)]">Inputs</div>
           <div className="grid grid-cols-2 gap-1.5">
-            {([
-              ["Start", checked && formatDisplayMoney(checked.startBalance, checked.currencySymbol)],
-              ["Top Up", checked && formatDisplayMoney(checked.monthlyAdd, checked.currencySymbol)],
-              ["Months", checked?.months.toString()],
-              ["Loss Events", checked?.lossEvents.toString()],
-            ] as const).map(([label, value]) => planStatTile(label, value))}
+            {[
+              ["Start", formatDisplayMoney(card.startBalance, card.currencySymbol)],
+              ["Top Up", formatDisplayMoney(card.monthlyAdd, card.currencySymbol)],
+              ["Months", `${card.months}`],
+              ["Loss Events", `${card.lossEvents}`],
+            ].map(([label, value]) => planStatTile(label, value))}
           </div>
         </div>
         <div className="rounded-xl border border-[rgba(34,197,94,0.22)] bg-[rgba(34,197,94,0.08)] px-3 py-2.5 text-xs font-semibold leading-snug text-[var(--vt-green)] sm:text-sm">
-          Projected balance: {checked ? `${formatDisplayMoney(checked.projectedBalance, checked.currencySymbol)} (${checked.totalReturn})` : <PendingValue />}
+          Projected balance: {formatDisplayMoney(card.projectedBalance, card.currencySymbol)} ({card.totalReturn})
         </div>
         <div className="border-t border-white/[0.06] pt-3">
           <p className="text-sm leading-relaxed text-slate-200">{card.verdict}</p>

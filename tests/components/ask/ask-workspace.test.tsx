@@ -554,13 +554,13 @@ describe("AskWorkspace", () => {
     mockChatState.status = "streaming";
     const preview = (rationale: string) => act(() => latestUseChatOptions?.onData?.({
       type: "data-card-draft",
-      data: { card: { type: "setup", asset: "Oil", rationale, confidence: "High" } },
+      data: { card: { type: "setup", asset: "Oil", bias: "Bullish", entry: "71.20", stop: "70.10", target: "73.40", rr: "2:1", rationale } },
     }));
     preview("Wait for");
     expect(screen.getByText("Wait for")).toBeInTheDocument();
     preview("Wait for 1234.");
     expect(screen.getByText("Wait for 1234.")).toBeInTheDocument();
-    expect(screen.getAllByLabelText("Checking value").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText("71.20")).toBeInTheDocument();
     expect(useAskStore.getState().messages.map(m => m.role)).toEqual(["user"]);
     mockChatState.status = "ready";
     const card = { type: "insight", headline: "Final answer", body: "Checked.", verdict: "Wait." };

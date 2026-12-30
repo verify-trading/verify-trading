@@ -35,7 +35,7 @@ import {
   withFollowups,
 } from "@/lib/ask/service/context";
 import { createCardDraftReader } from "@/lib/ask/service/card-draft";
-import type { AskDraftCard } from "@/lib/ask/stream";
+import type { AskCardWords } from "@/lib/ask/stream";
 import { salvageCardFromText } from "@/lib/ask/service/card-output";
 import {
   createSystemMessage,
@@ -214,7 +214,7 @@ function findEngineVerdict(toolResults: ToolResultRecord[], cardName: string): B
   return null;
 }
 
-type MarketCard = Extract<AskCard | AskDraftCard, { type: "briefing" | "setup" }>;
+type MarketCard = Extract<AskCard | AskCardWords, { type: "briefing" | "setup" }>;
 
 // Keep the chart and figures from the same read, even when the model compares assets.
 export function mergeMarketCard<T extends MarketCard>(card: T, results: ToolResultRecord[]) {
