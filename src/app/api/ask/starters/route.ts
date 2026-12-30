@@ -61,5 +61,5 @@ export async function GET(request: Request) {
     // Not refreshed lately means a withdrawn story could still be here, so show none.
     news: isCacheFresh(news?.fetchedAt, 2 * HOUR_MS) ? Object.values(news?.payload.bySource ?? {}).flat() : [],
   });
-  return NextResponse.json({ country, pool }, { headers: { "Cache-Control": asked ? "public, s-maxage=60, stale-while-revalidate=300" : "private, no-store" } });
+  return NextResponse.json({ country, pool }, { headers: { "Cache-Control": asked ? "public, s-maxage=60, stale-while-revalidate=3600" : "private, no-store" } });
 }

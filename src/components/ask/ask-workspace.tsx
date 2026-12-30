@@ -47,7 +47,13 @@ import {
   ASK_PINNED_THRESHOLD_PX,
   isPinnedNearBottom,
 } from "@/lib/ask/scroll-thread";
-import { askToolStatusSchema, type AskToolStatus } from "@/lib/ask/stream";
+import {
+  ASK_DRAFT_HEADER,
+  askCardDraftSchema,
+  askToolStatusSchema,
+  type AskCardDraft,
+  type AskToolStatus,
+} from "@/lib/ask/stream";
 import { useVisitorCountry } from "@/lib/compare/visitor-country";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
@@ -220,6 +226,7 @@ function AskWorkspaceContent() {
   const [composerStripHeight, setComposerStripHeight] = useState(0);
   const [prefillFocusSignal, setPrefillFocusSignal] = useState(0);
   const handledPrefillRef = useRef<string | null>(null);
+  const [cardDraft, setCardDraft] = useState<AskCardDraft | null>(null);
   const [liveToolStatuses, setLiveToolStatuses] = useState<AskToolStatus[]>([]);
   const [isDailyLimitReached, setIsDailyLimitReached] = useState(false);
   const [askUsageTier, setAskUsageTier] = useState<"free" | "pro">("free");
@@ -323,6 +330,7 @@ function AskWorkspaceContent() {
     () =>
       new DefaultChatTransport<AskChatMessage>({
         api: "/api/ask",
+        headers: { [ASK_DRAFT_HEADER]: "1" },
         fetch: createAskChatFetch(),
       }),
     [],
@@ -332,6 +340,13 @@ function AskWorkspaceContent() {
     useChat<AskChatMessage>({
       transport,
       onData: (dataPart) => {
+        if (!pendingRequestRef.current) return;
+        if (dataPart.type === "data-card-draft") {
+          const parsed = askCardDraftSchema.safeParse(dataPart.data);
+          scrollToLatestIfPinned();
+          setCardDraft(parsed.success ? parsed.data : null);
+          return;
+        }
         if (dataPart.type !== "data-tool-status") {
           return;
         }
@@ -355,7 +370,13 @@ function AskWorkspaceContent() {
           return [...current.slice(-3), parsed.data];
         });
       },
-      onFinish: ({ message }) => {
+      onFinish: ({ message, isAbort, isDisconnect, isError }) => {
+        if (!pendingRequestRef.current) return;
+        if (isAbort || isDisconnect || isError) {
+          failAskRequest(new Error("Ask stream interrupted"), ASK_USER_MESSAGE_INVALID_RESPONSE);
+          return;
+        }
+        setCardDraft(null);
         const card = extractAssistantCard(message);
         const sessionData = extractSessionData(message);
         const attachmentPreviewUrl = pendingAssistantAttachmentRef.current;
@@ -421,7 +442,7 @@ function AskWorkspaceContent() {
 
   const country = useVisitorCountry();
   const isEmptyChat = messages.length === 0 && !isResolvingUrlSession && !isOpeningSession && !isLoadingHistory;
-  const { data: starters, refetch: refetchStarters } = useAskStarters({ country, userId: user?.id, enabled: isEmptyChat });
+  const { data: starters, refetch: refetchStarters } = useAskStarters({ country, enabled: isEmptyChat });
   const showStarters = isEmptyChat && !draft && !attachment;
 
   const upsertSession = useCallback((nextSessionId: string, title: string) => {
@@ -512,6 +533,7 @@ function AskWorkspaceContent() {
     pendingSessionTitleRef.current = null;
     pendingAssistantAttachmentRef.current = undefined;
     pendingRequestRef.current = false;
+    setCardDraft(null);
     clearTransportMessages([]);
     hydratedSessionRef.current = null;
     clearingAskUrlSessionRef.current = nextSessionId === null;
@@ -548,6 +570,7 @@ function AskWorkspaceContent() {
 
   /** A hit limit is not an error banner — the usage refresh renders the limit card instead. */
   function failAskRequest(error: unknown, message: string) {
+    setCardDraft(null);
     setLiveToolStatuses([]);
     pendingSessionTitleRef.current = null;
     pendingAssistantAttachmentRef.current = undefined;
@@ -634,6 +657,7 @@ function AskWorkspaceContent() {
         currentAttachment?.file.name ?? null,
       );
       pendingAssistantAttachmentRef.current = image ?? undefined;
+      setCardDraft(null);
       pendingRequestRef.current = true;
       setLiveToolStatuses([buildInitialToolStatus(Boolean(image))]);
 
@@ -908,6 +932,7 @@ function AskWorkspaceContent() {
                   isLoadingHistory={isLoadingHistory}
                   isLoadingOlder={isLoadingOlder}
                   isSubmitting={isSubmitting}
+                  cardDraft={cardDraft}
                   liveToolStatuses={liveToolStatuses}
                   onLoadOlder={() => void loadOlderMessages()}
                   onOpenImage={openImagePreview}

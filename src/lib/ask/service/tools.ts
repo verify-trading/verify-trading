@@ -31,7 +31,7 @@ import { fetchNewsEverything } from "@/lib/ask/newsdata";
 import { buildEconomicCalendarToolResult, economicCalendarInputSchema, getCachedEconomicCalendarSnapshot } from "@/lib/ask/service/calendar-tool";
 import { parseSubmittedAskCardJson } from "@/lib/ask/service/card-output";
 import type { AskServiceDependencies } from "@/lib/ask/service/types";
-import { resolveVerificationToolResult, withCard } from "@/lib/ask/service/verification";
+import { resolveVerificationToolResult, withCard, withoutRepeatedEvidence } from "@/lib/ask/service/verification";
 import { generateProjectionCard, generateProjectionInputSchema } from "@/lib/ask/projections";
 import { generateGrowthPlanCard, generateGrowthPlanInputSchema } from "@/lib/ask/plans";
 import { buildMarketSetupCard, getMarketSetupInputSchema } from "@/lib/ask/setups";
@@ -287,6 +287,8 @@ export function createAskTools(dependencies: AskServiceDependencies) {
         const countryAccess = propFirmAccess(bts?.firm || name, country ?? bts?.countryCode);
         return countryAccess ? { ...result, countryAccess } : result;
       },
+      // The page needs the evidence laid out for its card; the model already has all of it in `bts`.
+      toModelOutput: ({ output }) => ({ type: "json", value: withoutRepeatedEvidence(output) }),
     }),
     persist_discovered_prop_firm: tool({
       description:

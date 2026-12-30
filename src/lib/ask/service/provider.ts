@@ -157,10 +157,18 @@ export function getPsychologyCoachModel() {
   return claudeModel(modelId, "low");
 }
 
-// The Responses API caches long prompt prefixes on its own, so the static block just has to
-// stay byte-stable — which is why volatile context is appended as separate messages upstream.
+/**
+ * The static instructions. The cache mark covers them and the tools sent before them, so every later
+ * step, and any question within five minutes, reads them at a fraction of the price. It only works
+ * while both stay byte-stable, which is why volatile context goes in separate messages after this one.
+ * OpenAI caches long prefixes on its own and ignores the mark.
+ */
 export function createSystemMessage(content: string) {
-  return { role: "system" as const, content };
+  return {
+    role: "system" as const,
+    content,
+    providerOptions: { anthropic: { cacheControl: { type: "ephemeral" as const } } },
+  };
 }
 
 export function getAskRouterModelId() {

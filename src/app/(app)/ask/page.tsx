@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 
 import { AskWorkspace } from "@/components/ask/ask-workspace";
+import { startersUrl } from "@/lib/ask/starters";
 import { requireSession } from "@/lib/auth/session";
+import { getRequestCountry } from "@/lib/compare/bts-data";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ask" },
@@ -63,6 +66,9 @@ async function AskPageContent({
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const rawSession = resolvedSearchParams.session;
   const initialSessionId = Array.isArray(rawSession) ? rawSession[0] : rawSession ?? null;
+
+  // An empty chat opens on the moving questions: fetch them while the page's scripts are still loading.
+  if (!initialSessionId) preload(startersUrl(await getRequestCountry()), { as: "fetch", crossOrigin: "anonymous" });
 
   await requireSession(loginNextPathForAsk(resolvedSearchParams));
 

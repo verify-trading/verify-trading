@@ -65,6 +65,7 @@ vi.mock("react-dropzone", () => ({
 const mockSendMessage = vi.fn();
 const mockSetMessages = vi.fn();
 type UseChatMockOptions = {
+  onData?: (part: { type: string; data: unknown }) => void;
   onFinish?: (event: {
     message: UIMessage;
     messages: UIMessage[];
@@ -545,6 +546,31 @@ describe("AskWorkspace", () => {
     });
 
     expect(screen.getAllByText("Cut size until discipline returns.").length).toBeGreaterThan(0);
+  });
+
+  it.each([false, true])("keeps drafts out of history and clears them on finish (disconnect %s)", async isDisconnect => {
+    renderWithQueryClient(<AskWorkspace />);
+    await tapStarterAndSend();
+    mockChatState.status = "streaming";
+    const preview = (rationale: string) => act(() => latestUseChatOptions?.onData?.({
+      type: "data-card-draft",
+      data: { card: { type: "setup", asset: "Oil", rationale, confidence: "High" } },
+    }));
+    preview("Wait for");
+    expect(screen.getByText("Wait for")).toBeInTheDocument();
+    preview("Wait for 1234.");
+    expect(screen.getByText("Wait for 1234.")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Checking value").length).toBeGreaterThanOrEqual(3);
+    expect(useAskStore.getState().messages.map(m => m.role)).toEqual(["user"]);
+    mockChatState.status = "ready";
+    const card = { type: "insight", headline: "Final answer", body: "Checked.", verdict: "Wait." };
+    await act(async () => latestUseChatOptions?.onFinish?.({
+      message: { id: "final", role: "assistant", parts: [{ type: "text", text: JSON.stringify(card) }] },
+      messages: [], isAbort: false, isDisconnect, isError: false, finishReason: "stop",
+    }));
+    expect(screen.queryByText("Wait for 1234.")).toBeNull();
+    expect(screen.queryAllByText("Final answer")).toHaveLength(isDisconnect ? 0 : 1);
+    expect(useAskStore.getState().messages.map(m => m.role)).toEqual(isDisconnect ? ["user"] : ["user", "assistant"]);
   });
 
   it("shows an in-thread loading card while the response is pending", async () => {

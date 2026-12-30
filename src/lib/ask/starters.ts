@@ -235,6 +235,9 @@ export function buildStarterPool(input: {
   ];
 }
 
+/** The page preloads exactly this address, so the hook must ask for the same one. */
+export const startersUrl = (country: string) => `/api/ask/starters?country=${country}`;
+
 export const starterPlainText = (text: string) => text.replace(/\*\*/g, "");
 export const isStarterValid = (starter: Starter, now = Date.now()) => !starter.validUntil || Date.parse(starter.validUntil) > now;
 

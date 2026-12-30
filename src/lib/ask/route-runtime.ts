@@ -17,6 +17,7 @@ import { buildUpdatedSessionMemory } from "@/lib/ask/session-memory";
 import { AskValidationError } from "@/lib/ask/validation-error";
 import { getSessionUser } from "@/lib/auth/session";
 import { AI_CONSENT_KEY, hasAiConsent } from "@/lib/ai/consent";
+import { loadIntelligenceContext } from "@/lib/markets/ask-context";
 import { logger } from "@/lib/observability/logger";
 import { refundAskQuery, reserveAskQuery } from "@/lib/rate-limit/reserve-ask-query";
 import { FREE_DAILY_ASK_LIMIT, PRO_DAILY_ASK_LIMIT } from "@/lib/rate-limit/usage";
@@ -30,6 +31,8 @@ export type PreparedAskRoute = {
   persistence: AskPersistence;
   clarification?: AskResponse["data"];
   route: AskRoute;
+  /** The daily brief or headline the question refers to (Pro only). */
+  intelligenceContext: string | null;
   /** Returns the reserved daily query if generation fails. Best-effort, never throws. */
   refundReservation: () => Promise<void>;
 };
@@ -105,6 +108,7 @@ export async function prepareAskRoute(
   const route = await routeAskMessage({ ...parsedRequest, history, sessionMemory });
   const clarification = route.kind === "questionnaire" ? route.clarification : undefined;
   let reserved = false;
+  let intelligenceContext: string | null = null;
   if (!clarification) {
     const reserve = await reserveAskQuery(session.supabase);
     if (!reserve.ok) {
@@ -121,6 +125,9 @@ export async function prepareAskRoute(
     }
 
     reserved = true;
+    if (reserve.tier === "pro") {
+      intelligenceContext = await loadIntelligenceContext(parsedRequest.message, history);
+    }
   }
 
   return {
@@ -130,6 +137,7 @@ export async function prepareAskRoute(
       persistence,
       clarification,
       route,
+      intelligenceContext,
       refundReservation: () => reserved ? refundAskQuery(session.supabase) : Promise.resolve(),
       requestInput: {
         ...parsedRequest,
@@ -185,7 +193,8 @@ export async function completeAskExchange(
 
   let response: AskResponse;
   try {
-    response = await generateAskResponse(prepared.requestInput, { route: prepared.route }, callbacks);
+    const { requestInput, route, intelligenceContext } = prepared;
+    response = await generateAskResponse(requestInput, { route, intelligenceContext }, callbacks);
   } catch (error) {
     // Generation failed — refund the reserved daily query so the user isn't charged.
     await prepared.refundReservation();

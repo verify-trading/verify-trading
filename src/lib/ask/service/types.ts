@@ -7,10 +7,12 @@ import type { getL2Assessment } from "@/lib/compare/bts-l2";
 import { lookupVerifiedEntity } from "@/lib/ask/entities";
 import { getMarketQuote, getMarketSeries } from "@/lib/ask/market";
 import { fetchNewsEverything } from "@/lib/ask/newsdata";
+import type { AskCardDraft } from "@/lib/ask/stream";
 import type { EconomicCalendarSnapshot } from "@/lib/markets/economic-calendar";
 
 /** Side-channel hooks the route uses to stream tool activity to the client. */
 export type AskGenerationCallbacks = {
+  onDraft?: (draft: AskCardDraft | null) => void;
   onToolCall?: (event: { toolName: string; input: unknown }) => void;
 };
 

@@ -27,6 +27,10 @@ vi.mock("@/lib/rate-limit/reserve-ask-query", () => ({
   reserveAskQuery: vi.fn(),
 }));
 
+vi.mock("@/lib/markets/ask-context", () => ({
+  loadIntelligenceContext: vi.fn(async () => "the brief"),
+}));
+
 import { routeAskMessage } from "@/lib/ask/routing";
 
 import { POST } from "@/app/api/ask/route";
@@ -74,6 +78,31 @@ describe("POST /api/ask", () => {
     saveExchange.mockResolvedValue(undefined);
   });
 
+  it.each([true, false])("sends transient drafts only to opted-in clients (opt-in %s)", async optedIn => {
+    vi.mocked(generateAskResponse).mockImplementationOnce(async (_, __, callbacks) => {
+      callbacks?.onDraft?.({ card: { type: "insight", headline: "Partial headline" } });
+      return { data: fallbackInsightCard, sessionId: crypto.randomUUID(), messageId: crypto.randomUUID() };
+    });
+    const response = await POST(new Request("http://localhost/api/ask", {
+      method: "POST",
+      headers: optedIn ? { "x-ask-card-drafts": "1" } : {},
+      body: JSON.stringify({ message: "Explain leverage" }),
+    }));
+    const events = (await response.text()).split("\n")
+      .filter(line => line.startsWith("data: {"))
+      .map(line => JSON.parse(line.slice(6)));
+    expect(events.filter(event => event.type === "data-card-draft")).toEqual(optedIn ? [{
+      type: "data-card-draft",
+      data: { card: { type: "insight", headline: "Partial headline" } },
+      transient: true,
+    }] : []);
+    expect(events.filter(event => event.type === "text-delta")).toEqual([
+      { type: "text-delta", id: "card-1", delta: JSON.stringify(fallbackInsightCard) },
+    ]);
+    expect(saveExchange).toHaveBeenCalledTimes(1);
+    expect(saveExchange).toHaveBeenCalledWith(expect.objectContaining({ assistantCard: fallbackInsightCard }));
+  });
+
   it("keeps clarification free even after the daily allowance is exhausted", async () => {
     vi.mocked(reserveAskQuery).mockResolvedValue({ ok: false, reason: "daily_limit", remaining: 0 });
     const response = await POST(new Request("http://localhost/api/ask", { method: "POST", body: JSON.stringify({ message: "I need a broker" }), headers: { "Content-Type": "application/json" } }));
@@ -84,6 +113,14 @@ describe("POST /api/ask", () => {
     expect(routeAskMessage).toHaveBeenCalledTimes(1);
     expect(generateAskResponse).not.toHaveBeenCalled();
     expect(saveExchange).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([["pro", "the brief"], ["free", null]] as const)("passes the daily brief to Ask for %s users only when it is theirs", async (tier, intelligenceContext) => {
+    vi.mocked(reserveAskQuery).mockResolvedValue({ ok: true, tier, remaining: 1 });
+    vi.mocked(generateAskResponse).mockResolvedValue({ data: fallbackInsightCard, sessionId: crypto.randomUUID(), messageId: crypto.randomUUID() });
+    const response = await POST(new Request("http://localhost/api/ask", { method: "POST", body: JSON.stringify({ message: "What does the daily brief say?" }), headers: { "Content-Type": "application/json" } }));
+    await response.text();
+    expect(vi.mocked(generateAskResponse).mock.calls.at(-1)?.[1]).toMatchObject({ intelligenceContext });
   });
 
   it("returns a generated card response", async () => {
@@ -189,7 +226,7 @@ describe("POST /api/ask", () => {
           { role: "assistant", content: JSON.stringify(fallbackInsightCard) },
         ],
       }),
-      { route: { kind: "model" } },
+      { route: { kind: "model" }, intelligenceContext: null },
       expect.objectContaining({ onToolCall: expect.any(Function) }),
     );
   });
@@ -226,7 +263,7 @@ describe("POST /api/ask", () => {
           activeSide: "buy",
         }),
       }),
-      { route: { kind: "model" } },
+      { route: { kind: "model" }, intelligenceContext: null },
       expect.objectContaining({ onToolCall: expect.any(Function) }),
     );
     expect(saveExchange).toHaveBeenCalledWith(
@@ -265,7 +302,7 @@ describe("POST /api/ask", () => {
       expect.objectContaining({
         history: [{ role: "user", content: "Local fallback history" }],
       }),
-      { route: { kind: "model" } },
+      { route: { kind: "model" }, intelligenceContext: null },
       expect.objectContaining({ onToolCall: expect.any(Function) }),
     );
   });
@@ -324,7 +361,7 @@ describe("POST /api/ask", () => {
       expect.objectContaining({
         message: defaultAskImagePrompt,
       }),
-      { route: { kind: "model" } },
+      { route: { kind: "model" }, intelligenceContext: null },
       expect.objectContaining({ onToolCall: expect.any(Function) }),
     );
     expect(saveExchange).toHaveBeenCalledWith(

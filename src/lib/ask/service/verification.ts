@@ -1,3 +1,4 @@
+import type { JSONValue } from "ai";
 import { after } from "next/server";
 
 import type { AskCard, AskUiMeta, BrokerCard, GuruCard } from "@/lib/ask/contracts";
@@ -360,6 +361,20 @@ function fromLiveCheck(l2: L2Result) {
 }
 
 type CheckedBts = Awaited<ReturnType<typeof withLiveCheck>>;
+
+/**
+ * A verify_entity result as the model reads it. A live check carries its findings, sources and summary
+ * in both `bts.liveCheck` and `uiMeta.verification`, and its pillars a third time in `bts.global`, whose
+ * copy also says which ones have no source. One of each is enough.
+ */
+export function withoutRepeatedEvidence(result: object): JSONValue {
+  const copy = JSON.parse(JSON.stringify(result));
+  if (copy.bts?.liveCheck) {
+    delete copy.bts.liveCheck.pillars;
+    delete copy.uiMeta?.verification;
+  }
+  return copy;
+}
 
 function verificationMeta(bts: CheckedBts): Pick<AskUiMeta, "verification" | "verificationSourceLabel" | "cloneNotice" | "regulation"> {
   const cloneNotice = bts.global.cloneAlert ? { message: bts.global.cloneAlert, ...(bts.research?.cloneNoticeSource ? { sourceUrl: bts.research.cloneNoticeSource } : {}) } : undefined;

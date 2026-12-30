@@ -15,7 +15,11 @@ describe("ask provider helpers", () => {
   it("builds a plain system message", () => {
     // The Responses API caches long prefixes on its own — no explicit cache
     // breakpoint to set, so the message must stay byte-stable and nothing else.
-    expect(createSystemMessage("prompt")).toEqual({ role: "system", content: "prompt" });
+    expect(createSystemMessage("prompt")).toEqual({
+      role: "system",
+      content: "prompt",
+      providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
+    });
   });
 
   it("creates the ask model instance", () => {

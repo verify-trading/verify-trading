@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { resolveVerificationToolResult } from "@/lib/ask/service/verification";
+import { resolveVerificationToolResult, withoutRepeatedEvidence } from "@/lib/ask/service/verification";
 import type { BtsAskContext } from "@/lib/compare/bts-data";
 
 const lookupVerifiedEntityImpl = vi.fn().mockResolvedValue({
@@ -103,6 +103,14 @@ describe("Ask and the BTS engine", () => {
     expect(r.bts).toMatchObject({ scoreSource: "Official score · United Kingdom", liveCheck: { findings: [{ authority: "FCA", url: "https://fca.org.uk/x" }] } });
     expect("uiMeta" in r && r.uiMeta?.verification).toMatchObject({ confidence: 72, sources: [{ url: "https://fca.org.uk/x" }] });
     expect("uiMeta" in r && r.uiMeta?.cloneNotice).toEqual({ message: "Scammers impersonate this firm; take extra care.", sourceUrl: "https://fca.org.uk/clone-notice" });
+
+    // The model reads each piece of evidence once; the page keeps everything.
+    const seen = JSON.stringify(withoutRepeatedEvidence(r));
+    for (const once of ["fine in 2019, settled", '"findings"', '"sources"', '"score":"76/100"']) {
+      expect(seen.split(once), once).toHaveLength(2);
+    }
+    expect(seen).toContain("Scammers impersonate this firm");
+    expect("uiMeta" in r && r.uiMeta?.verification?.pillars).toHaveLength(1);
   });
 });
 

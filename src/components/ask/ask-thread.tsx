@@ -13,7 +13,7 @@ import {
   AskThreadRestoringSkeleton,
 } from "@/components/ask/ask-skeletons";
 import type { AskMessage } from "@/components/ask/store";
-import type { AskToolStatus } from "@/lib/ask/stream";
+import type { AskCardDraft, AskToolStatus } from "@/lib/ask/stream";
 import { getAppName } from "@/lib/site-config";
 import { Logo } from "@/components/site/logo";
 
@@ -191,6 +191,28 @@ function FollowupChips({
   );
 }
 
+function AssistantFrame({ createdAt, children }: { createdAt?: string; children: React.ReactNode }) {
+  return (
+    <div aria-busy={!createdAt} className="mx-1 flex items-start gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-white/[0.015] max-lg:py-2 sm:px-6">
+      <div className="max-lg:hidden">
+        <AssistantAvatar />
+      </div>
+      <div className="min-w-0 flex-1">
+        {/* Phones show the answer card only, like the app. */}
+        <div className="flex items-center gap-2 max-lg:hidden">
+          <span className="text-[11px] font-semibold text-white/40">
+            {getAppName()}
+          </span>
+          {createdAt && <TimestampLabel createdAt={createdAt} />}
+        </div>
+        <div className="mt-1.5 max-lg:mt-0">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AssistantBubble({
   message,
   onOpenImage,
@@ -205,40 +227,26 @@ function AssistantBubble({
   showFollowups: boolean;
 }) {
   return (
-    <div className="mx-1 flex items-start gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-white/[0.015] max-lg:py-2 sm:px-6">
-      <div className="max-lg:hidden">
-        <AssistantAvatar />
-      </div>
-      <div className="min-w-0 flex-1">
-        {/* Phones show the answer card only, like the app. */}
-        <div className="flex items-center gap-2 max-lg:hidden">
-          <span className="text-[11px] font-semibold text-white/40">
-            {getAppName()}
-          </span>
-          <TimestampLabel createdAt={message.createdAt} />
-        </div>
-        <div className="mt-1.5 max-lg:mt-0">
-          {message.attachmentPreviewUrl ? (
-            <ChatAttachmentPreview
-              src={message.attachmentPreviewUrl}
-              alt="Uploaded image context"
-              onLoad={onAttachmentLoad}
-              compact
-              onOpen={() =>
-                onOpenImage(
-                  message.attachmentPreviewUrl!,
-                  "Uploaded image context",
-                )
-              }
-            />
-          ) : null}
-          <AskResponseCard card={message.card} uiMeta={message.uiMeta} />
-          {showFollowups ? (
-            <FollowupChips followups={message.uiMeta?.followups} onSelect={onFollowupClick} />
-          ) : null}
-        </div>
-      </div>
-    </div>
+    <AssistantFrame createdAt={message.createdAt}>
+      {message.attachmentPreviewUrl ? (
+        <ChatAttachmentPreview
+          src={message.attachmentPreviewUrl}
+          alt="Uploaded image context"
+          onLoad={onAttachmentLoad}
+          compact
+          onOpen={() =>
+            onOpenImage(
+              message.attachmentPreviewUrl!,
+              "Uploaded image context",
+            )
+          }
+        />
+      ) : null}
+      <AskResponseCard card={message.card} uiMeta={message.uiMeta} />
+      {showFollowups ? (
+        <FollowupChips followups={message.uiMeta?.followups} onSelect={onFollowupClick} />
+      ) : null}
+    </AssistantFrame>
   );
 }
 
@@ -248,6 +256,7 @@ export function AskThread({
   isLoadingHistory,
   isLoadingOlder,
   isSubmitting,
+  cardDraft,
   liveToolStatuses,
   onLoadOlder,
   onOpenImage,
@@ -261,6 +270,7 @@ export function AskThread({
   isLoadingHistory: boolean;
   isLoadingOlder: boolean;
   isSubmitting: boolean;
+  cardDraft: AskCardDraft | null;
   liveToolStatuses: AskToolStatus[];
   onLoadOlder: () => void;
   onOpenImage: (src: string, alt: string) => void;
@@ -316,7 +326,11 @@ export function AskThread({
         ))}
 
         {/* Submitting */}
-        {isSubmitting ? <AskAssistantLoadingSkeleton statuses={liveToolStatuses} /> : null}
+        {isSubmitting && (cardDraft ? (
+          <AssistantFrame>
+            <AskResponseCard card={cardDraft.card} uiMeta={cardDraft.uiMeta} />
+          </AssistantFrame>
+        ) : <AskAssistantLoadingSkeleton statuses={liveToolStatuses} />)}
 
         {isLoadingHistory ? <AskThreadRestoringSkeleton /> : null}
 

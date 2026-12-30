@@ -1,5 +1,5 @@
 import { routeAskMessage, type AskRoute } from "@/lib/ask/routing";
-import { generateText, stepCountIs, type ModelMessage } from "ai";
+import { generateText, streamText, stepCountIs, type ModelMessage } from "ai";
 
 import { isValidTradeGeometry } from "@/lib/ask/calculators";
 
@@ -34,6 +34,8 @@ import {
   parseImageDataUrl,
   withFollowups,
 } from "@/lib/ask/service/context";
+import { createCardDraftReader } from "@/lib/ask/service/card-draft";
+import type { AskDraftCard } from "@/lib/ask/stream";
 import { salvageCardFromText } from "@/lib/ask/service/card-output";
 import {
   createSystemMessage,
@@ -78,6 +80,8 @@ type AskStep = { toolResults?: ToolResultRecord[] };
 type AskGenerationDependencies = AskServiceDependencies & {
   retrieveAskKnowledgeImpl?: typeof retrieveAskKnowledge;
   route?: AskRoute;
+  /** The daily brief or headline the question refers to. */
+  intelligenceContext?: string | null;
 };
 
 /**
@@ -143,6 +147,7 @@ function buildAskMessages({
   image,
   analysisRulesMessage,
   knowledgeContextBlock,
+  intelligenceContext,
 }: {
   request: AskRequest;
   route: AskRoute;
@@ -150,20 +155,23 @@ function buildAskMessages({
   image: ReturnType<typeof parseImageDataUrl>;
   analysisRulesMessage: string | null;
   knowledgeContextBlock: string | null;
+  intelligenceContext?: string | null;
 }): ModelMessage[] {
   const profile = route.kind !== "safety" ? route.profile : undefined;
   const memory = deriveAskSessionMemory(request.history, request.sessionMemory ?? null);
   const sessionMemoryMessage = buildSessionMemoryMessage(profile ? { ...memory, brokerPreferences: profile } : memory);
 
+  // Keep external news and brief text out of the system instructions.
+  const question = intelligenceContext ? `${intelligenceContext}\n\n${normalizedMessage}` : normalizedMessage;
   const userMessage: ModelMessage = image
     ? {
         role: "user",
         content: [
           { type: "file" as const, data: image.base64, mediaType: image.mediaType },
-          { type: "text" as const, text: normalizedMessage },
+          { type: "text" as const, text: question },
         ],
       }
-    : { role: "user", content: normalizedMessage };
+    : { role: "user", content: question };
 
   return [
     // Single cached static block — one stable cache breakpoint.
@@ -206,6 +214,31 @@ function findEngineVerdict(toolResults: ToolResultRecord[], cardName: string): B
   return null;
 }
 
+type MarketCard = Extract<AskCard | AskDraftCard, { type: "briefing" | "setup" }>;
+
+// Keep the chart and figures from the same read, even when the model compares assets.
+export function mergeMarketCard<T extends MarketCard>(card: T, results: ToolResultRecord[]) {
+  const toolName = card.type === "briefing" ? "get_market_briefing" : "get_market_setup";
+  const key = (asset: string) => asset.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const wanted = key(card.asset ?? "");
+  const reads = results.flatMap((result) => {
+    if (result.toolName !== toolName) return [];
+    const quote = parseToolCard(result);
+    return quote?.type === card.type ? [{ result, quote, asset: key(quote.asset) }] : [];
+  });
+  // Prefer the latest matching read. The first market read is the fallback subject.
+  const match = reads.findLast(({ asset }) => asset === wanted)
+    ?? reads.findLast(({ asset }) => wanted && asset && (wanted.includes(asset) || asset.includes(wanted)))
+    ?? reads[0];
+  if (!match) return { card, uiMeta: undefined };
+
+  const { quote, result } = match;
+  const figures = quote.type === "briefing"
+    ? { price: quote.price, change: quote.change, direction: quote.direction, level1: quote.level1, level2: quote.level2 }
+    : { entry: quote.entry, stop: quote.stop, target: quote.target, rr: quote.rr };
+  return { card: { ...card, asset: quote.asset, ...figures }, uiMeta: extractUiMeta(quote, [result]) };
+}
+
 /**
  * Tool results own the numbers; the model owns the words. When the model's
  * final card matches the type of a card produced by a market/data tool this
@@ -229,49 +262,8 @@ export function mergeToolOwnedNumbers(
     return null;
   };
 
-  // Several markets may be read in one turn (silver, then gold to compare). The numbers must come
-  // from the one this card is about; failing a match, the first one read, which is the subject.
-  type AssetCard = Extract<AskCard, { type: "briefing" | "setup" }>;
-  const findAssetCard = (toolName: string, type: AssetCard["type"]) => {
-    const cards = toolResults
-      .filter((result) => result.toolName === toolName)
-      .map(parseToolCard)
-      .filter((candidate): candidate is AssetCard => candidate?.type === type);
-    const key = (asset: string) => asset.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const wanted = "asset" in card ? key(card.asset) : "";
-    const matches = cards.filter(({ asset }) => key(asset) === wanted);
-    const near = cards.filter(({ asset }) => wanted && key(asset) && (wanted.includes(key(asset)) || key(asset).includes(wanted)));
-    // The latest read of the right asset has the freshest price.
-    return matches.at(-1) ?? near.at(-1) ?? cards[0] ?? null;
-  };
-
-  if (card.type === "briefing") {
-    const toolCard = findAssetCard("get_market_briefing", "briefing");
-    if (toolCard?.type === "briefing") {
-      return {
-        ...card,
-        asset: toolCard.asset,
-        price: toolCard.price,
-        change: toolCard.change,
-        ...(toolCard.direction ? { direction: toolCard.direction } : {}),
-        level1: toolCard.level1,
-        level2: toolCard.level2,
-      };
-    }
-  }
-
-  if (card.type === "setup") {
-    const toolCard = findAssetCard("get_market_setup", "setup");
-    if (toolCard?.type === "setup") {
-      return {
-        ...card,
-        asset: toolCard.asset,
-        entry: toolCard.entry,
-        stop: toolCard.stop,
-        target: toolCard.target,
-        rr: toolCard.rr,
-      };
-    }
+  if (card.type === "briefing" || card.type === "setup") {
+    return mergeMarketCard(card, toolResults).card;
   }
 
   if (card.type === "broker") {
@@ -318,6 +310,7 @@ async function runAskGeneration({
   sessionId,
   messageId,
   callbacks,
+  readDraft,
   explain = false,
 }: {
   messages: ModelMessage[];
@@ -328,12 +321,13 @@ async function runAskGeneration({
   sessionId: string;
   messageId: string;
   callbacks: AskGenerationCallbacks;
+  readDraft?: ReturnType<typeof createCardDraftReader>;
 }): Promise<AskRunResult> {
   const modelId = getAskPrimaryModelId();
   const collectedToolResults: ToolResultRecord[] = [];
   let stepStartedAt = Date.now();
 
-  const result = await generateTextImpl({
+  const options = {
     model: getAskModel(),
     maxOutputTokens: ASK_MAX_OUTPUT_TOKENS,
     maxRetries: ASK_MODEL_MAX_RETRIES,
@@ -381,21 +375,33 @@ async function runAskGeneration({
         }
       });
     },
-  });
+  } satisfies Parameters<typeof generateText>[0];
 
-  const finalToolResults = Array.isArray(result.toolResults)
-    ? (result.toolResults as ToolResultRecord[])
-    : [];
-  for (const toolResult of finalToolResults) {
-    if (!collectedToolResults.includes(toolResult)) {
-      collectedToolResults.push(toolResult);
+  let text: string;
+  if (readDraft) {
+    const stream = streamText(options);
+    for await (const part of stream.fullStream) {
+      if (part.type === "error") throw part.error;
+      await readDraft(part);
     }
+    text = await stream.text;
+  } else {
+    const result = await generateTextImpl(options);
+    const finalToolResults = Array.isArray(result.toolResults)
+      ? (result.toolResults as ToolResultRecord[])
+      : [];
+    for (const toolResult of finalToolResults) {
+      if (!collectedToolResults.includes(toolResult)) {
+        collectedToolResults.push(toolResult);
+      }
+    }
+    text = typeof result.text === "string" ? result.text : "";
   }
 
   return {
     toolResults: collectedToolResults,
     card: extractSubmitAskCard(collectedToolResults, askCardSchema),
-    text: typeof result.text === "string" ? result.text : "",
+    text,
   };
 }
 
@@ -487,20 +493,24 @@ export async function generateAskResponse(
     image,
     analysisRulesMessage,
     knowledgeContextBlock,
+    intelligenceContext: dependencies.intelligenceContext,
   });
 
   // A shortlist checks several firms at once; a shorter live-check wait keeps the reply inside the app timeout.
   const baseTools = createAskTools({ ...dependencies, brokerPreferences: profile ?? request.sessionMemory?.brokerPreferences, ...(route.kind === "model" && route.pick ? { liveCheckWaitMs: 60_000 } : {}) });
+  // The user's own levels decide the side check; the model sometimes passes distances instead.
+  const trade = image ? null : statedTrade(normalizedMessage);
+  const wrongSide = trade && !isValidTradeGeometry(trade.side, trade.entry, trade.stop, trade.target);
   const finalize = (
     card: AskCard,
     source: string,
     toolResults: ToolResultRecord[],
   ) => {
-    // The user's own levels decide the side check; the model sometimes passes distances instead.
-    const trade = image ? null : statedTrade(normalizedMessage);
-    const resolved = trade && !isValidTradeGeometry(trade.side, trade.entry, trade.stop, trade.target)
-      ? WRONG_SIDE_CARD
-      : mergeToolOwnedNumbers(card, toolResults);
+    const answer = wrongSide ? WRONG_SIDE_CARD : card;
+    const market = answer.type === "briefing" || answer.type === "setup"
+      ? mergeMarketCard(answer, toolResults)
+      : null;
+    const resolved = market?.card ?? mergeToolOwnedNumbers(answer, toolResults);
     const comparison = resolved.type === "insight" && (toolResults.some(result => result.toolName === "list_verified_entities" && result.output && typeof result.output === "object" && "bts" in result.output));
     const merged: AskCard = comparison ? { ...resolved, variant: "broker_discovery" } : resolved;
 
@@ -513,7 +523,7 @@ export async function generateAskResponse(
       toolNames: toolResults.map((toolResult) => toolResult.toolName ?? "unknown"),
     });
 
-    const extracted = extractUiMeta(merged, toolResults);
+    const extracted = market ? market.uiMeta : extractUiMeta(merged, toolResults);
     // The engine scores software too; its card shows the type instead of a regulator.
     const isTool = merged.type === "broker" && findEngineVerdict(toolResults, merged.name)?.type === "tool";
     const uiMeta = withFollowups(isTool ? { ...extracted, verificationKind: "tool" as const } : extracted, toolResults);
@@ -550,12 +560,22 @@ export async function generateAskResponse(
     }
   }
 
+  const firmContext =
+    route.kind !== "model" || route.pick || profile ||
+    request.sessionMemory?.lastCardType === "broker" ||
+    knowledge.entityCandidates.some(candidate => candidate.matchType === "exact" && candidate.tags.entity_type !== "guru") ||
+    /\b(?:brokers?|prop[ -]?firms?|firms?|funded|shortlist|legit|regulated|scam)\b/i.test(normalizedMessage);
+  const readDraft = callbacks.onDraft && !firmContext && !wrongSide
+    ? createCardDraftReader(callbacks.onDraft, mergeMarketCard)
+    : undefined;
+
   let result = await runAskGeneration({
     messages,
     tools: baseTools,
     maxSteps: ASK_MAX_STEPS,
     explain: ADVICE_QUESTION.test(normalizedMessage),
     generateTextImpl,
+    readDraft,
     sessionId,
     messageId,
     callbacks,
@@ -574,6 +594,7 @@ export async function generateAskResponse(
       tools: { submit_ask_card: baseTools.submit_ask_card },
       maxSteps: 1,
       generateTextImpl,
+      readDraft,
       sessionId,
       messageId,
       callbacks,

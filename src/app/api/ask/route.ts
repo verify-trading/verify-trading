@@ -4,7 +4,7 @@ import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { logger } from "@/lib/observability/logger";
 import { classifyAskRouteError, getUserMessageForAskFailureCode } from "@/lib/ask/ask-failure";
 import { jsonApiFailure } from "@/lib/http/json-response";
-import type { AskStreamData, AskToolStatus } from "@/lib/ask/stream";
+import { ASK_DRAFT_HEADER, type AskStreamData, type AskToolStatus } from "@/lib/ask/stream";
 import {
   askRouteFailure,
   completeAskExchange,
@@ -140,14 +140,7 @@ function buildToolStatus(toolName: string, rawArgs: unknown): AskToolStatus {
   };
 }
 
-function buildAskStreamResponse({
-  parsedRequest,
-  requestInput,
-  persistence,
-  refundReservation,
-  clarification,
-  route,
-}: PreparedAskRoute) {
+function buildAskStreamResponse(prepared: PreparedAskRoute, drafts: boolean) {
   return createUIMessageStreamResponse({
     stream: createUIMessageStream<AskRouteMessage>({
       execute: async ({ writer }) => {
@@ -157,14 +150,17 @@ function buildAskStreamResponse({
             id: crypto.randomUUID(),
             phase: "thinking",
             label: "Thinking through your question",
-            detail: requestInput.image
+            detail: prepared.requestInput.image
               ? "Reading your image context and deciding what evidence is needed."
               : "Understanding the request and deciding which checks to run.",
           },
           transient: true,
         });
 
-        const response = await completeAskExchange({ parsedRequest, requestInput, persistence, refundReservation, clarification, route }, {
+        const response = await completeAskExchange(prepared, {
+          onDraft: drafts ? (data) => {
+            writer.write({ type: "data-card-draft", data, transient: true });
+          } : undefined,
           onToolCall: ({ toolName, input }) => {
             writer.write({
               type: "data-tool-status",
@@ -232,7 +228,8 @@ function buildAskStreamResponse({
 export async function POST(request: Request) {
   try {
     const prepared = await prepareAskRoute(request);
-    return prepared.ok ? buildAskStreamResponse(prepared.value) : jsonApiFailure(prepared.failure);
+    if (!prepared.ok) return jsonApiFailure(prepared.failure);
+    return buildAskStreamResponse(prepared.value, request.headers.get(ASK_DRAFT_HEADER) === "1");
   } catch (error) {
     return jsonApiFailure(askRouteFailure(error, "Ask response generation failed."));
   }
