@@ -20,7 +20,7 @@ const description =
 
 export const metadata: Metadata = pageMetadata({
   // 40 chars + the " | verify.trading" template suffix = 57, inside the scanner's 30–60 char band.
-  title: "Prop Firm Match vs Verify Trading (2026)",
+  title: "Prop Firm Match vs Verify Trading (2027)",
   description,
   path,
 });
