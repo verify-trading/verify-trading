@@ -47,6 +47,7 @@ export function readingTimeMinutes(post: Pick<BlogPost, "body">): number {
 }
 
 import { EXTRA, TAKEAWAYS } from "@/lib/blog/posts-extra";
+import { ISLAMIC_POSTS } from "@/lib/blog/posts-islamic";
 import { MORE_POSTS } from "@/lib/blog/posts-more";
 
 const BASE_POSTS: BlogPost[] = [
@@ -212,6 +213,6 @@ function withExtra(post: BlogPost): BlogPost {
   return { ...post, body: [...post.body.slice(0, at), ...extra, ...post.body.slice(at), ...takeaways] };
 }
 
-export const POSTS: BlogPost[] = [...BASE_POSTS, ...MORE_POSTS].map(withExtra);
+export const POSTS: BlogPost[] = [...BASE_POSTS, ...MORE_POSTS, ...ISLAMIC_POSTS].map(withExtra);
 
 export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug);
