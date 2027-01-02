@@ -167,10 +167,10 @@ export const REGULATORS: Regulator[] = [
     registerUrl: "https://www.labuanfsa.gov.my", registerLabel: "Labuan FSA website", lookupHint: "the licensee's name",
   }),
   R({
-    slug: "sca-uae", engine: ["SCA"], code: "SCA", match: ["SCA|United Arab Emirates"], name: "Securities and Commodities Authority", country: "United Arab Emirates", standing: "regional",
-    summary: "The SCA is the UAE federal securities regulator, covering the UAE outside the Dubai and Abu Dhabi financial free zones.",
+    slug: "sca-uae", engine: ["SCA"], code: "SCA", match: ["SCA|United Arab Emirates"], name: "Capital Market Authority (formerly SCA)", country: "United Arab Emirates", standing: "regional",
+    summary: "The Capital Market Authority (CMA) is the UAE federal securities regulator, covering the UAE outside the Dubai and Abu Dhabi financial free zones. It replaced the Securities and Commodities Authority (SCA) under Federal Decree-Law No. 32 of 2025, in force from 1 January 2026.",
     protections: ["Licensed firms are supervised under UAE federal securities law.", "Check which entity holds the licence and which products it covers."],
-    registerUrl: "https://www.sca.gov.ae", registerLabel: "SCA website", lookupHint: "the firm's name",
+    registerUrl: "https://www.sca.gov.ae", registerLabel: "CMA (formerly SCA) website", lookupHint: "the firm's name",
   }),
   R({
     slug: "dfsa", engine: ["DFSA"], code: "DFSA", match: ["DFSA|United Arab Emirates"], name: "Dubai Financial Services Authority", country: "United Arab Emirates (DIFC)", standing: "regional",
